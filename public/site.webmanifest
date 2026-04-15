@@ -1,0 +1,19 @@
+﻿{
+  "name": "Cà phê Đạm",
+  "short_name": "Cà phê Đạm",
+  "description": "Quán cà phê chỉ phục vụ mang về, tối ưu tốc độ ra món và hỗ trợ giao nước lân cận.",
+  "lang": "vi",
+  "start_url": "/gioi-thieu",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5ede1",
+  "theme_color": "#5f3723",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "1764x1764",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

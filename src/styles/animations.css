@@ -1,0 +1,317 @@
+:root {
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.main-content {
+  animation: page-enter 0.76s var(--motion-ease-out);
+  transform-origin: top center;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.996);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(32px) scale(0.985);
+  transition:
+    opacity 0.82s ease,
+    transform 0.82s var(--motion-ease-out);
+  will-change: opacity, transform;
+}
+
+.fade-in.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.fade-in .hero-content > *,
+.fade-in .hero-visual > *,
+.fade-in .footer-hero,
+.fade-in .footer-column,
+.fade-in .footer-action,
+.fade-in .footer-hours,
+.fade-in .reveal-heading .section-heading-top,
+.fade-in .reveal-heading .section-heading-title,
+.fade-in .reveal-heading .section-heading-description,
+.fade-in .reveal-flow > * {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.72s ease,
+    transform 0.72s var(--motion-ease-out);
+}
+
+.fade-in .reveal-heading .section-divider {
+  opacity: 0;
+  transform: scaleX(0.42);
+  transform-origin: left center;
+  transition:
+    opacity 0.82s ease,
+    transform 0.82s var(--motion-ease-soft);
+  transition-delay: 160ms;
+}
+
+.fade-in .hero-content > :nth-child(1),
+.fade-in .reveal-heading .section-heading-top,
+.fade-in .reveal-flow > :nth-child(1) {
+  transition-delay: 80ms;
+}
+
+.fade-in .hero-content > :nth-child(2),
+.fade-in .reveal-heading .section-heading-title,
+.fade-in .reveal-flow > :nth-child(2) {
+  transition-delay: 150ms;
+}
+
+.fade-in .hero-content > :nth-child(3),
+.fade-in .reveal-heading .section-heading-description,
+.fade-in .reveal-flow > :nth-child(3) {
+  transition-delay: 220ms;
+}
+
+.fade-in .hero-content > :nth-child(4),
+.fade-in .reveal-flow > :nth-child(4) {
+  transition-delay: 290ms;
+}
+
+.fade-in .hero-content > :nth-child(5),
+.fade-in .reveal-flow > :nth-child(5) {
+  transition-delay: 360ms;
+}
+
+.fade-in .hero-content > :nth-child(6),
+.fade-in .reveal-flow > :nth-child(6) {
+  transition-delay: 430ms;
+}
+
+.fade-in .hero-content > :nth-child(7) {
+  transition-delay: 500ms;
+}
+
+.fade-in .hero-visual > :nth-child(1) {
+  transition-delay: 260ms;
+}
+
+.fade-in .hero-visual > :nth-child(2) {
+  transition-delay: 340ms;
+}
+
+.fade-in .hero-visual > :nth-child(3) {
+  transition-delay: 420ms;
+}
+
+.fade-in .feature-card,
+.fade-in .process-card,
+.fade-in .menu-card,
+.fade-in .review-card,
+.fade-in .service-card,
+.fade-in .service-step,
+.fade-in .hero-ledger-band,
+.fade-in .hero-trust-item,
+.fade-in .stat-rail-item,
+.fade-in .support-card,
+.fade-in .branch-card,
+.fade-in .contact-row,
+.fade-in .faq-item,
+.fade-in .page-note,
+.fade-in .reveal-card,
+.fade-in .reveal-panel,
+.fade-in .reveal-decor {
+  opacity: 0;
+  transform: translateY(26px) scale(0.988);
+  transition:
+    opacity 0.72s ease,
+    transform 0.72s var(--motion-ease-out),
+    box-shadow 0.32s ease,
+    border-color 0.32s ease,
+    background-color 0.32s ease;
+  transition-delay: calc(var(--card-index, 1) * 70ms);
+}
+
+.fade-in .page-note-list li {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.68s ease,
+    transform 0.68s var(--motion-ease-out);
+}
+
+.fade-in .page-note-list li:nth-child(1) {
+  transition-delay: 180ms;
+}
+
+.fade-in .page-note-list li:nth-child(2) {
+  transition-delay: 240ms;
+}
+
+.fade-in .page-note-list li:nth-child(3) {
+  transition-delay: 300ms;
+}
+
+.fade-in .page-note-list li:nth-child(4) {
+  transition-delay: 360ms;
+}
+
+.fade-in .page-note-list li:nth-child(5) {
+  transition-delay: 420ms;
+}
+
+.fade-in .page-note-list li:nth-child(6) {
+  transition-delay: 480ms;
+}
+
+.fade-in.show .feature-card,
+.fade-in.show .process-card,
+.fade-in.show .menu-card,
+.fade-in.show .review-card,
+.fade-in.show .service-card,
+.fade-in.show .service-step,
+.fade-in.show .hero-ledger-band,
+.fade-in.show .hero-trust-item,
+.fade-in.show .stat-rail-item,
+.fade-in.show .support-card,
+.fade-in.show .branch-card,
+.fade-in.show .contact-row,
+.fade-in.show .faq-item,
+.fade-in.show .page-note,
+.fade-in.show .reveal-card,
+.fade-in.show .reveal-panel,
+.fade-in.show .reveal-decor {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.fade-in.show .hero-content > *,
+.fade-in.show .hero-visual > *,
+.fade-in.show .footer-hero,
+.fade-in.show .footer-column,
+.fade-in.show .footer-action,
+.fade-in.show .footer-hours,
+.fade-in.show .reveal-heading .section-heading-top,
+.fade-in.show .reveal-heading .section-heading-title,
+.fade-in.show .reveal-heading .section-heading-description,
+.fade-in.show .reveal-flow > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-in.show .reveal-heading .section-divider,
+.fade-in.show .page-note-list li {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .main-content,
+  .fade-in,
+  .fade-in .hero-content > *,
+  .fade-in .hero-visual > *,
+  .fade-in .footer-hero,
+  .fade-in .footer-column,
+  .fade-in .footer-action,
+  .fade-in .footer-hours,
+  .fade-in .reveal-heading .section-heading-top,
+  .fade-in .reveal-heading .section-heading-title,
+  .fade-in .reveal-heading .section-heading-description,
+  .fade-in .reveal-heading .section-divider,
+  .fade-in .reveal-flow > *,
+  .fade-in .feature-card,
+  .fade-in .process-card,
+  .fade-in .menu-card,
+  .fade-in .review-card,
+  .fade-in .service-card,
+  .fade-in .service-step,
+  .fade-in .hero-ledger-band,
+  .fade-in .hero-trust-item,
+  .fade-in .stat-rail-item,
+  .fade-in .support-card,
+  .fade-in .branch-card,
+  .fade-in .contact-row,
+  .fade-in .faq-item,
+  .fade-in .page-note,
+  .fade-in .page-note-list li,
+  .fade-in .reveal-card,
+  .fade-in .reveal-panel,
+  .fade-in .reveal-decor,
+  .btn,
+  .nav,
+  .nav-links,
+  .nav-backdrop,
+  .menu-toggle-bar,
+  .hero-card,
+  .hero-card img,
+  .hero-orbit,
+  .intro-float-item,
+  .footer-ribbon-marquee {
+    transition: none;
+    animation: none;
+  }
+
+  .fade-in,
+  .fade-in .hero-content > *,
+  .fade-in .hero-visual > *,
+  .fade-in .footer-hero,
+  .fade-in .footer-column,
+  .fade-in .footer-action,
+  .fade-in .footer-hours,
+  .fade-in .reveal-heading .section-heading-top,
+  .fade-in .reveal-heading .section-heading-title,
+  .fade-in .reveal-heading .section-heading-description,
+  .fade-in .reveal-heading .section-divider,
+  .fade-in .reveal-flow > *,
+  .fade-in .feature-card,
+  .fade-in .process-card,
+  .fade-in .menu-card,
+  .fade-in .review-card,
+  .fade-in .service-card,
+  .fade-in .service-step,
+  .fade-in .hero-ledger-band,
+  .fade-in .hero-trust-item,
+  .fade-in .stat-rail-item,
+  .fade-in .support-card,
+  .fade-in .branch-card,
+  .fade-in .contact-row,
+  .fade-in .faq-item,
+  .fade-in .page-note,
+  .fade-in .page-note-list li,
+  .fade-in .reveal-card,
+  .fade-in .reveal-panel,
+  .fade-in .reveal-decor {
+    opacity: 1;
+    transform: none;
+  }
+
+  .feature-card:hover,
+  .process-card:hover,
+  .menu-card:hover,
+  .service-card:hover,
+  .footer-action:hover,
+  .hero-trust-item:hover,
+  .support-card:hover,
+  .branch-card:hover,
+  .review-card:hover,
+  .branch-link:hover,
+  .branch-select:hover,
+  .map-link:hover,
+  .btn:hover {
+    transform: none;
+  }
+
+  .hero-ledger-band::after {
+    animation: none;
+  }
+}

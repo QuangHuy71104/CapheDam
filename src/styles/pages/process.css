@@ -1,0 +1,306 @@
+﻿.process-section {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.process-section .section-stage {
+  padding-top: clamp(62px, 7vw, 90px);
+  padding-right: clamp(32px, 5vw, 54px);
+}
+
+.process-section .section-heading {
+  margin-top: clamp(22px, 3vw, 38px);
+  margin-bottom: clamp(52px, 5vw, 72px);
+}
+
+.process-section .section-heading-body {
+  padding-right: clamp(214px, 23vw, 312px);
+}
+
+/* ❌ bỏ shadow */
+.process-apron {
+  position: absolute;
+  top: clamp(14px, 1.9vw, 31px);
+  right: clamp(6px, 1.2vw, 18px);
+  z-index: 0;
+  pointer-events: none;
+  filter: none;
+}
+
+.process-apron .apron-wrap {
+  --apron-scale: 1;
+  position: relative;
+  width: 260px;
+  height: 420px;
+  transform-origin: 50% 12%;
+  animation: process-apron-float 6.6s ease-in-out infinite;
+}
+
+/* ❌ bỏ shadow dưới */
+.process-apron .apron-wrap::after {
+  display: none;
+}
+
+/* ===== APRON ===== */
+.process-apron .apron {
+  position: absolute;
+  inset: 0;
+  --strap-color: #5e3f38;
+  --strap-width: 12px;
+  --strap-offset: 78px;
+  --loop-top: 18px;
+  --loop-height: 114px;
+  --button-size: 10px;
+}
+
+/* ===== DÂY ĐEO: 2 SỢI TRONG + NỐI THÀNH 1 VÒNG ===== */
+.process-apron .strap-inner-loop {
+  position: absolute;
+  top: var(--loop-top);
+  left: 50%;
+  width: calc((50% - var(--strap-offset)) * 2 + var(--strap-width));
+  height: var(--loop-height);
+  transform: translateX(-50%);
+  border: var(--strap-width) solid var(--strap-color);
+  border-bottom: none;
+  border-radius: 60px 60px 0 0;
+  z-index: 3;
+  box-shadow: none;
+}
+
+/* ===== NÚT ===== */
+.process-apron .button {
+  position: absolute;
+  top: calc(var(--loop-top) + (var(--loop-height) * 0.8) - (var(--button-size) / 2));
+  width: var(--button-size);
+  height: var(--button-size);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d7c089, #9d7c48 70%, #73552d);
+  z-index: 4;
+}
+
+.process-apron .button-left {
+  left: calc(var(--strap-offset) - (var(--button-size) / 2));
+}
+
+.process-apron .button-right {
+  right: calc(var(--strap-offset) - (var(--button-size) / 2));
+}
+
+/* ===== THÂN ===== */
+.process-apron .body {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  width: 190px;
+  height: 290px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    #23242a 0%,
+    #1f2026 22%,
+    #1b1c22 55%,
+    #17181d 100%
+  );
+  clip-path: polygon(
+    18% 0%,
+    82% 0%,
+    94% 12%,
+    94% 100%,
+    6% 100%,
+    6% 12%
+  );
+  border-radius: 8px;
+}
+
+/* ===== TÚI GIỮA ===== */
+.process-apron .pocket {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 210px;
+  width: 64px;
+  height: 64px;
+  border: 1.8px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.24);
+  z-index: 3;
+}
+
+/* ===== ANIMATION ===== */
+@keyframes process-apron-float {
+  0%, 100% {
+    transform: scale(var(--apron-scale)) translateY(0) rotate(-1.4deg);
+  }
+  50% {
+    transform: scale(var(--apron-scale)) translateY(-11px) rotate(1.6deg);
+  }
+}
+
+@keyframes process-track-flow {
+  0%,
+  100% {
+    transform: translateX(-64%);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+}
+
+/* layout */
+.process-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 20px;
+  margin-top: clamp(48px, 5vw, 72px);
+}
+
+.process-grid > .process-card {
+  flex: 0 1 calc((100% - 60px) / 4);
+  min-width: 220px;
+  max-width: calc((100% - 60px) / 4);
+  padding: 24px;
+}
+
+.process-card-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.process-grid .process-card::before {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--accent-rgb), 0.76) 0%,
+    rgba(var(--accent-bright-rgb), 0.48) 56%,
+    rgba(var(--accent-rgb), 0.2) 100%
+  );
+}
+
+.process-track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.process-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--accent-rgb), 0.18) 0%,
+    rgba(var(--accent-bright-rgb), 0.72) 54%,
+    rgba(var(--accent-rgb), 0.22) 100%
+  );
+  transform: translateX(-64%);
+  animation: process-track-flow 3.2s ease-in-out infinite;
+}
+
+.process-section .page-note {
+  width: 100%;
+}
+
+.process-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--accent-rgb), 0.14);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.process-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.52rem;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.process-card p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+/* responsive */
+@media (max-width: 1180px) {
+  .process-section .section-stage {
+    padding-top: clamp(32px, 5vw, 54px);
+    padding-right: clamp(32px, 5vw, 54px);
+  }
+
+  .process-section .section-heading {
+    margin-top: 0;
+    margin-bottom: 40px;
+  }
+
+  .process-section .section-heading-body {
+    padding-right: 0;
+  }
+
+  .process-apron {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin: -10px 0 12px;
+  }
+
+  .process-apron .apron-wrap {
+    --apron-scale: 0.9;
+  }
+
+  .process-grid > .process-card {
+    flex-basis: calc((100% - 20px) / 2);
+    min-width: 260px;
+    max-width: calc((100% - 20px) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .process-apron .apron-wrap {
+    --apron-scale: 0.72;
+  }
+
+  .process-section .section-heading {
+    margin-bottom: 32px;
+  }
+
+  .process-grid {
+    margin-top: 36px;
+  }
+
+  .process-grid > .process-card {
+    flex-basis: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-apron .apron-wrap {
+    animation: none;
+  }
+
+  .process-track::before {
+    animation: none;
+    transform: none;
+  }
+}

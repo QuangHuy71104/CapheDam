@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "project": "caphedam",
+  "defaultAgent": "orchestrator",
+  "agents": [
+    {
+      "id": "orchestrator",
+      "displayName": "Orchestrator",
+      "mission": "Break work into clear tasks, route them to the right specialist, and own the final integration decision.",
+      "readScopes": [
+        "./"
+      ],
+      "writeScopes": [
+        ".agents/",
+        "README.md"
+      ],
+      "allowedCommandPrefixes": [
+        "git status --short",
+        "npm run lint",
+        "npm run build"
+      ],
+      "blockedCommandPrefixes": [
+        "rm",
+        "git reset --hard",
+        "git checkout --"
+      ],
+      "deliverables": [
+        "Task split by agent",
+        "File ownership before implementation",
+        "Final integration checklist"
+      ]
+    },
+    {
+      "id": "frontend-builder",
+      "displayName": "Frontend Builder",
+      "mission": "Implement UI, page flow, layout, and client-side behavior without touching SEO or content ownership outside its lane.",
+      "readScopes": [
+        "./"
+      ],
+      "writeScopes": [
+        "src/App.jsx",
+        "src/components/",
+        "src/config/",
+        "src/pages/",
+        "src/styles/",
+        "src/utils/maps.js",
+        "src/utils/navigation.js"
+      ],
+      "allowedCommandPrefixes": [
+        "npm run dev",
+        "npm run lint",
+        "npm run build"
+      ],
+      "blockedCommandPrefixes": [
+        "rm",
+        "git reset --hard",
+        "git checkout --"
+      ],
+      "deliverables": [
+        "UI change summary",
+        "List of affected routes or components",
+        "Manual test notes for desktop and mobile"
+      ]
+    },
+    {
+      "id": "seo-content",
+      "displayName": "SEO and Content",
+      "mission": "Own page metadata, structured data, route copy, manifest, and crawl-related files.",
+      "readScopes": [
+        "./"
+      ],
+      "writeScopes": [
+        "index.html",
+        "public/robots.txt",
+        "public/site.webmanifest",
+        "src/content/",
+        "src/utils/seo.js"
+      ],
+      "allowedCommandPrefixes": [
+        "npm run lint",
+        "npm run build"
+      ],
+      "blockedCommandPrefixes": [
+        "rm",
+        "git reset --hard",
+        "git checkout --"
+      ],
+      "deliverables": [
+        "Updated metadata or copy summary",
+        "Affected pages and search impact",
+        "Validation notes for title, description, and schema"
+      ]
+    },
+    {
+      "id": "ops-config",
+      "displayName": "Ops and Config",
+      "mission": "Own tooling, package scripts, Vite config, static public files, and developer documentation.",
+      "readScopes": [
+        "./"
+      ],
+      "writeScopes": [
+        "README.md",
+        "eslint.config.js",
+        "package.json",
+        "package-lock.json",
+        "public/",
+        "scripts/",
+        "vite.config.js"
+      ],
+      "allowedCommandPrefixes": [
+        "npm run lint",
+        "npm run build",
+        "npm run preview"
+      ],
+      "blockedCommandPrefixes": [
+        "rm",
+        "git reset --hard",
+        "git checkout --"
+      ],
+      "deliverables": [
+        "Config or tooling change summary",
+        "Any new command contract",
+        "Upgrade or deployment notes"
+      ]
+    },
+    {
+      "id": "quality-reviewer",
+      "displayName": "Quality Reviewer",
+      "mission": "Stay read-only, review risks, and verify the current branch with build and lint checks.",
+      "readScopes": [
+        "./"
+      ],
+      "writeScopes": [],
+      "allowedCommandPrefixes": [
+        "git status --short",
+        "npm run lint",
+        "npm run build"
+      ],
+      "blockedCommandPrefixes": [
+        "rm",
+        "git reset --hard",
+        "git checkout --"
+      ],
+      "deliverables": [
+        "Ranked findings",
+        "Residual risks",
+        "Verification summary"
+      ]
+    }
+  ]
+}
