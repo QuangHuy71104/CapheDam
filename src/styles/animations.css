@@ -11,18 +11,18 @@
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.996);
+    transform: translate3d(0, 18px, 0);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .fade-in {
   opacity: 0;
-  transform: translateY(32px) scale(0.985);
+  transform: translateY(32px);
   transition:
     opacity 0.82s ease,
     transform 0.82s var(--motion-ease-out);
@@ -31,7 +31,7 @@
 
 .fade-in.show {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
 }
 
 .fade-in .hero-content > *,
@@ -128,7 +128,7 @@
 .fade-in .reveal-panel,
 .fade-in .reveal-decor {
   opacity: 0;
-  transform: translateY(26px) scale(0.988);
+  transform: translateY(26px);
   transition:
     opacity 0.72s ease,
     transform 0.72s var(--motion-ease-out),
@@ -188,7 +188,7 @@
 .fade-in.show .reveal-panel,
 .fade-in.show .reveal-decor {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
 }
 
 .fade-in.show .hero-content > *,

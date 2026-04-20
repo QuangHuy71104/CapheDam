@@ -26,12 +26,16 @@ export function MenuItem({
     <article className="menu-card" style={{ "--card-index": cardIndex }}>
       <div className="menu-media">
         {hasImage ? (
-          <img src={image} alt={imageAlt ?? name} loading="lazy" decoding="async" />
+          <div className="menu-media-surface">
+            <img src={image} alt={imageAlt ?? name} loading="lazy" decoding="async" />
+          </div>
         ) : (
-          <div className="menu-media-placeholder" aria-hidden="true">
-            <span className="menu-media-label">{placeholderLabel}</span>
-            <strong className="menu-media-monogram">{monogram}</strong>
-            <small className="menu-media-name">{name}</small>
+          <div className="menu-media-surface">
+            <div className="menu-media-placeholder" aria-hidden="true">
+              <span className="menu-media-label">{placeholderLabel}</span>
+              <strong className="menu-media-monogram">{monogram}</strong>
+              <small className="menu-media-name">{name}</small>
+            </div>
           </div>
         )}
 

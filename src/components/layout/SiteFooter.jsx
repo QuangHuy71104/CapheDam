@@ -3,7 +3,7 @@ import { BrandWordmark } from "../common/BrandWordmark.jsx";
 
 export function SiteFooter({ content, currentYear, logoImage, onRouteClick, storeStatus }) {
   const footerActions = [
-    { route: "menu", label: content.navLabels.menu },
+    { route: "store", label: content.navLabels.store },
     { route: "contact", label: content.navLabels.contact },
   ];
   const footerHoursLights = [
@@ -31,9 +31,18 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
   ].filter(Boolean);
   const uniqueRibbonItems = [...new Set(ribbonItems)];
   const isSvgShortLabel = (social) => social.shortLabel?.trim().startsWith("<svg");
+  const hasSocialIcon = (social) => Boolean(social.iconSrc) || isSvgShortLabel(social);
   const isStoreOpen = storeStatus?.isOpen ?? true;
 
   const renderSocialLabel = (social) => {
+    if (social.iconSrc) {
+      return (
+        <span className="footer-social-icon" aria-hidden="true">
+          <img src={social.iconSrc} alt="" />
+        </span>
+      );
+    }
+
     const shortLabel = social.shortLabel?.trim() ?? "";
     if (!isSvgShortLabel(social)) {
       return shortLabel;
@@ -126,7 +135,7 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
                   <a
                     key={`${section.title}-${link.label}`}
                     href={getRouteHref(link.route)}
-                    onClick={(event) => onRouteClick(event, link.route)}
+                    onClick={(event) => onRouteClick(event, link.route, link.sectionId)}
                   >
                     {link.label}
                   </a>
@@ -142,7 +151,7 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
               {content.footer.socials.map((social) =>
                 social.href ? (
                   <a
-                    className={`footer-social ${isSvgShortLabel(social) ? "is-icon" : ""}`}
+                    className={`footer-social ${hasSocialIcon(social) ? "is-icon" : ""}`}
                     href={social.href}
                     target="_blank"
                     rel="noreferrer noopener"
@@ -154,7 +163,7 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
                   </a>
                 ) : (
                   <span
-                    className={`footer-social ${isSvgShortLabel(social) ? "is-icon" : ""}`}
+                    className={`footer-social ${hasSocialIcon(social) ? "is-icon" : ""}`}
                     title={social.label}
                     key={social.label}
                   >

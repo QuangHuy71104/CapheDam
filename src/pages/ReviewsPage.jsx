@@ -1,10 +1,8 @@
-import { NonLaLamp } from "../components/common/NonLaLamp.jsx";
 import { ReviewCard } from "../components/common/ReviewCard.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
 
-export function ReviewsPage({ content, storeStatus }) {
+export function ReviewsPage({ content }) {
   const { reviews } = content;
-  const isStoreOpen = storeStatus?.isOpen ?? true;
 
   return (
     <section className="section container fade-in reviews-section" aria-labelledby="reviews-title">
@@ -15,20 +13,6 @@ export function ReviewsPage({ content, storeStatus }) {
           description={reviews.description}
           id="reviews-title"
         />
-
-        <div
-          className="reviews-lamp-rail reveal-decor"
-          aria-hidden="true"
-          data-open={isStoreOpen ? "true" : "false"}
-          style={{ "--card-index": 1 }}
-        >
-          <span className="reviews-lamp-support reviews-lamp-support-left" />
-          <span className="reviews-lamp-support reviews-lamp-support-right" />
-          <span className="reviews-lamp-beam" />
-          <NonLaLamp className="reviews-lamp reviews-lamp-left" isOpen={isStoreOpen} />
-          <NonLaLamp className="reviews-lamp reviews-lamp-center" isOpen={isStoreOpen} />
-          <NonLaLamp className="reviews-lamp reviews-lamp-right" isOpen={isStoreOpen} />
-        </div>
 
         <div className="page-note">
           <h3>{reviews.noteTitle}</h3>

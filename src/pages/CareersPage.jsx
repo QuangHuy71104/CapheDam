@@ -1,11 +1,28 @@
+import { NonLaLamp } from "../components/common/NonLaLamp.jsx";
+import { BranchContactActions } from "../components/common/BranchContactActions.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
 
-export function CareersPage({ content, onGoToContact, onGoToProcess }) {
+export function CareersPage({ content, onGoToContact, onGoToProcess, storeStatus }) {
   const { careers } = content;
+  const isStoreOpen = storeStatus?.isOpen ?? true;
 
   return (
     <section className="section container fade-in" aria-labelledby="careers-title">
       <div className="section-stage section-stage-large careers-stage">
+        <div
+          className="reviews-lamp-rail reveal-decor"
+          aria-hidden="true"
+          data-open={isStoreOpen ? "true" : "false"}
+          style={{ "--card-index": 1 }}
+        >
+          <span className="reviews-lamp-support reviews-lamp-support-left" />
+          <span className="reviews-lamp-support reviews-lamp-support-right" />
+          <span className="reviews-lamp-beam" />
+          <NonLaLamp className="reviews-lamp reviews-lamp-left" isOpen={isStoreOpen} />
+          <NonLaLamp className="reviews-lamp reviews-lamp-center" isOpen={isStoreOpen} />
+          <NonLaLamp className="reviews-lamp reviews-lamp-right" isOpen={isStoreOpen} />
+        </div>
+
         <div className="careers-overview">
           <SectionHeading
             kicker={careers.sectionKicker}
@@ -70,11 +87,6 @@ export function CareersPage({ content, onGoToContact, onGoToProcess }) {
 
             <ul className="hiring-branches-list">
               {careers.hiringBranches.map((branch, index) => {
-                const rawPhone = String(branch.contact?.phone ?? "");
-                const dialPhone = rawPhone.replace(/[^+\d]/g, "");
-                const zaloPhone = rawPhone.replace(/\D/g, "");
-                const zaloHref = zaloPhone ? `https://zalo.me/${zaloPhone}` : "";
-
                 return (
                   <li
                     key={`${branch.name}-${branch.area}`}
@@ -85,46 +97,15 @@ export function CareersPage({ content, onGoToContact, onGoToProcess }) {
                     <p>{branch.area}</p>
 
                     {branch.contact ? (
-                      <div className="hiring-branch-contact">
-                        {branch.contact.name ? (
-                          <p className="hiring-branch-contact-name">
-                            {careers.hiringContactLabel}: <strong>{branch.contact.name}</strong>
-                          </p>
-                        ) : null}
-
-                        <div className="hiring-branch-contact-actions">
-                          {zaloHref ? (
-                            <a
-                              className="hiring-zalo-link"
-                              href={zaloHref}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <span className="hiring-zalo-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" focusable="false">
-                                  <circle cx="12" cy="12" r="11" />
-                                  <path d="M7.2 7.5h9.6l-8.1 9h8.1" />
-                                </svg>
-                              </span>
-                              <span>
-                                {careers.hiringContactViaZalo}
-                                {branch.contact.phone ? ` ${branch.contact.phone}` : ""}
-                              </span>
-                            </a>
-                          ) : null}
-
-                          {zaloHref && dialPhone ? (
-                            <p className="hiring-branch-contact-or">{careers.hiringContactOr}</p>
-                          ) : null}
-
-                          {dialPhone ? (
-                            <a className="hiring-call-link" href={`tel:${dialPhone}`}>
-                              <span>{careers.hiringContactViaCall}</span>
-                              <strong className="hiring-branch-phone">{branch.contact.phone}</strong>
-                            </a>
-                          ) : null}
-                        </div>
-                      </div>
+                      <BranchContactActions
+                        contactLabel={careers.hiringContactLabel}
+                        contactName={branch.contact.name}
+                        phone={branch.contact.phone}
+                        phoneLabel={careers.hiringContactViaCall}
+                        separatorLabel={careers.hiringContactOr}
+                        zalo={branch.contact.phone}
+                        zaloLabel={careers.hiringContactViaZalo}
+                      />
                     ) : null}
                   </li>
                 );

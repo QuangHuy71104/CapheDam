@@ -1,16 +1,16 @@
-import { startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import { FloatingContactRail } from "./components/layout/FloatingContactRail.jsx";
 import { SiteHeader } from "./components/layout/SiteHeader.jsx";
 import { SiteFooter } from "./components/layout/SiteFooter.jsx";
 import { LANGUAGE_STORAGE_KEY, ROUTES } from "./config/site.js";
 import { CONTACT_PAGE_CONTENT } from "./content/contactContent.js";
 import { CONTENT } from "./content/siteContent.js";
-import { ContactPage } from "./pages/ContactPage.jsx";
+import { ActivitiesPage } from "./pages/ActivitiesPage.jsx";
+import { ContactFormPage } from "./pages/ContactFormPage.jsx";
 import { CareersPage } from "./pages/CareersPage.jsx";
-import { FeaturesPage } from "./pages/FeaturesPage.jsx";
 import { IntroPage } from "./pages/IntroPage.jsx";
 import { MenuPage } from "./pages/MenuPage.jsx";
-import { ProcessPage } from "./pages/ProcessPage.jsx";
-import { ReviewsPage } from "./pages/ReviewsPage.jsx";
+import { ContactPage as StorePage } from "./pages/ContactPage.jsx";
 import {
   getInitialLanguage,
   getPathFromLocation,
@@ -20,13 +20,19 @@ import {
   stripBasePath,
   withBasePath,
 } from "./utils/navigation.js";
+import {
+  GEOLOCATION_OPTIONS,
+  LOCATION_CONSENT_ALLOWED,
+  LOCATION_CONSENT_DISMISSED,
+  LOCATION_CONSENT_STORAGE_KEY,
+} from "./utils/location.js";
 import { getPageMeta, updateStructuredData, upsertHeadTag } from "./utils/seo.js";
 
 const heroImage = "/logo.jpg";
 const logoImage = "/logo.jpg";
 const MOBILE_NAV_BREAKPOINT = 1280;
 const STORE_TIME_ZONE = "Asia/Ho_Chi_Minh";
-const STORE_OPEN_MINUTES = 6 * 60;
+const STORE_OPEN_MINUTES = 5 * 60 + 30;
 const STORE_CLOSE_MINUTES = 17 * 60;
 const storeTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: STORE_TIME_ZONE,
@@ -43,8 +49,20 @@ function getIsMobileViewport() {
   return window.innerWidth <= MOBILE_NAV_BREAKPOINT;
 }
 
-function getContactPageContent(content, language) {
-  return CONTACT_PAGE_CONTENT[language] ?? content.contact;
+function getStorePageContent(language) {
+  return CONTACT_PAGE_CONTENT[language];
+}
+
+function getInitialLocationStatus() {
+  if (typeof window === "undefined") {
+    return "idle";
+  }
+
+  if (!window.isSecureContext || !("geolocation" in navigator)) {
+    return "unsupported";
+  }
+
+  return "idle";
 }
 
 function getStoreMinutes(date = new Date()) {
@@ -66,24 +84,32 @@ function renderPage(pageKey, content, handlers) {
   switch (pageKey) {
     case "intro":
       return <IntroPage content={content} heroImage={heroImage} {...handlers} />;
-    case "features":
-      return <FeaturesPage content={content} />;
-    case "process":
-      return <ProcessPage content={content} />;
     case "menu":
       return <MenuPage content={content} storeStatus={handlers.storeStatus} />;
-    case "reviews":
-      return <ReviewsPage content={content} storeStatus={handlers.storeStatus} />;
+    case "activities":
+      return <ActivitiesPage content={content} />;
     case "careers":
       return (
         <CareersPage
           content={content}
           onGoToContact={handlers.onGoToContact}
           onGoToProcess={handlers.onGoToProcess}
+          storeStatus={handlers.storeStatus}
+        />
+      );
+    case "store":
+      return (
+        <StorePage
+          contact={handlers.storeContent}
+          language={handlers.language}
+          locationStatus={handlers.locationStatus}
+          onRequestLocation={handlers.onRequestLocation}
+          storeStatus={handlers.storeStatus}
+          userLocation={handlers.userLocation}
         />
       );
     case "contact":
-      return <ContactPage contact={handlers.contactContent} />;
+      return <ContactFormPage contact={content.contact} language={handlers.language} />;
     default:
       return <IntroPage content={content} heroImage={heroImage} {...handlers} />;
   }
@@ -96,21 +122,131 @@ export default function App() {
   const [isHeaderElevated, setIsHeaderElevated] = useState(false);
   const [currentPath, setCurrentPath] = useState(getPathFromLocation);
   const [isStoreOpen, setIsStoreOpen] = useState(() => getIsStoreOpen());
+  const [isLocationPromptVisible, setIsLocationPromptVisible] = useState(false);
+  const [locationStatus, setLocationStatus] = useState(getInitialLocationStatus);
+  const [userLocation, setUserLocation] = useState(null);
   const mainRef = useRef(null);
 
   const content = CONTENT[language];
-  const contactContent = getContactPageContent(content, language);
+  const storeContent = getStorePageContent(language);
   const currentYear = new Date().getFullYear();
   const currentRoute = getRouteByPath(currentPath);
   const currentPageLabel = content.navLabels[currentRoute.key];
   const storeStatus = {
     isOpen: isStoreOpen,
     label: isStoreOpen ? content.header.statusOpen : content.header.statusClosed,
+    hours: content.header.availabilityHours,
   };
   const headerStatus = {
     ...content.header,
     ...storeStatus,
   };
+
+  const requestUserLocation = useCallback(({ persistConsent = true } = {}) => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    if (!window.isSecureContext || !("geolocation" in navigator)) {
+      setIsLocationPromptVisible(false);
+      setLocationStatus("unsupported");
+      return;
+    }
+
+    setLocationStatus("loading");
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (persistConsent) {
+          window.localStorage.setItem(LOCATION_CONSENT_STORAGE_KEY, LOCATION_CONSENT_ALLOWED);
+        }
+
+        setIsLocationPromptVisible(false);
+        startTransition(() => {
+          setUserLocation({
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          });
+          setLocationStatus("ready");
+        });
+      },
+      (error) => {
+        const nextStatus = error.code === error.PERMISSION_DENIED ? "denied" : "error";
+
+        if (persistConsent && nextStatus === "denied") {
+          window.localStorage.setItem(LOCATION_CONSENT_STORAGE_KEY, LOCATION_CONSENT_DISMISSED);
+        }
+
+        setIsLocationPromptVisible(false);
+        startTransition(() => {
+          setUserLocation(null);
+          setLocationStatus(nextStatus);
+        });
+      },
+      GEOLOCATION_OPTIONS
+    );
+  }, []);
+
+  useEffect(() => {
+    let isActive = true;
+
+    if (typeof window === "undefined") {
+      return undefined;
+    }
+
+    if (!window.isSecureContext || !("geolocation" in navigator)) {
+      return undefined;
+    }
+
+    const storedConsent = window.localStorage.getItem(LOCATION_CONSENT_STORAGE_KEY);
+
+    const showPromptIfNeeded = () => {
+      if (storedConsent === LOCATION_CONSENT_ALLOWED) {
+        requestUserLocation({ persistConsent: false });
+        return;
+      }
+
+      if (storedConsent !== LOCATION_CONSENT_DISMISSED) {
+        setIsLocationPromptVisible(true);
+      }
+    };
+
+    if (!navigator.permissions?.query) {
+      showPromptIfNeeded();
+      return undefined;
+    }
+
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((permissionStatus) => {
+        if (!isActive) {
+          return;
+        }
+
+        if (permissionStatus.state === "granted") {
+          requestUserLocation({ persistConsent: storedConsent !== LOCATION_CONSENT_ALLOWED });
+          return;
+        }
+
+        if (permissionStatus.state === "denied") {
+          setLocationStatus("denied");
+          return;
+        }
+
+        showPromptIfNeeded();
+      })
+      .catch(() => {
+        if (!isActive) {
+          return;
+        }
+
+        showPromptIfNeeded();
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [requestUserLocation]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -209,7 +345,7 @@ export default function App() {
   }, [language]);
 
   useEffect(() => {
-    const pageMeta = getPageMeta(content, currentRoute.key, contactContent);
+    const pageMeta = getPageMeta(content, currentRoute.key, storeContent);
     const currentUrl = `${window.location.origin}${withBasePath(currentPath)}`;
     const previewImageUrl = `${window.location.origin}${withBasePath(heroImage)}`;
 
@@ -285,7 +421,7 @@ export default function App() {
     });
 
     updateStructuredData(content, language, currentUrl, pageMeta.description);
-  }, [contactContent, content, currentPath, currentRoute.key, language]);
+  }, [content, currentPath, currentRoute.key, language, storeContent]);
 
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
@@ -293,6 +429,23 @@ export default function App() {
     });
 
     return () => window.cancelAnimationFrame(rafId);
+  }, [currentPath, language]);
+
+  useEffect(() => {
+    const sectionId = window.location.hash.replace(/^#/, "");
+
+    if (!sectionId) {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 80);
+
+    return () => window.clearTimeout(timeoutId);
   }, [currentPath, language]);
 
   useEffect(() => {
@@ -331,25 +484,41 @@ export default function App() {
     setIsNavOpen(false);
   };
 
-  const navigateTo = (routeKey) => {
+  const navigateTo = (routeKey, { sectionId } = {}) => {
     const route = ROUTES.find((item) => item.key === routeKey) ?? ROUTES[0];
     const normalized = normalizePath(stripBasePath(route.path));
+    const nextUrl = `${withBasePath(normalized)}${sectionId ? `#${sectionId}` : ""}`;
 
     closeMenu();
 
     if (normalized === currentPath) {
+      if (sectionId) {
+        const section = document.getElementById(sectionId);
+
+        window.history.replaceState({}, "", nextUrl);
+
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+
+      if (!sectionId && window.location.hash) {
+        window.history.replaceState({}, "", withBasePath(normalized));
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
-    window.history.pushState({}, "", withBasePath(normalized));
+    window.history.pushState({}, "", nextUrl);
     startTransition(() => {
       setCurrentPath(normalized);
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: sectionId ? "auto" : "smooth" });
   };
 
-  const handleRouteClick = (event, routeKey) => {
+  const handleRouteClick = (event, routeKey, sectionId) => {
     if (
       event.button !== 0 ||
       event.metaKey ||
@@ -361,7 +530,7 @@ export default function App() {
     }
 
     event.preventDefault();
-    navigateTo(routeKey);
+    navigateTo(routeKey, { sectionId });
   };
 
   const handleLanguageChange = (nextLanguage) => {
@@ -373,6 +542,18 @@ export default function App() {
       setLanguage(nextLanguage);
     });
     closeMenu();
+  };
+
+  const handleLocationPromptRequest = () => {
+    requestUserLocation();
+  };
+
+  const handleLocationPromptDismiss = () => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(LOCATION_CONSENT_STORAGE_KEY, LOCATION_CONSENT_DISMISSED);
+    }
+
+    setIsLocationPromptVisible(false);
   };
 
   return (
@@ -408,6 +589,45 @@ export default function App() {
         onClick={closeMenu}
       />
 
+      {isLocationPromptVisible ? (
+        <aside
+          className="location-permission-banner"
+          data-status={locationStatus}
+          aria-labelledby="location-permission-title"
+        >
+          <p className="section-kicker">{storeContent.locationPromptKicker}</p>
+          <div className="location-permission-copy">
+            <h2 id="location-permission-title">{storeContent.locationPromptTitle}</h2>
+            <p>{storeContent.locationPromptDescription}</p>
+            {locationStatus === "loading" ? (
+              <p className="location-permission-status">{storeContent.locationPromptLoading}</p>
+            ) : null}
+          </div>
+
+          <div className="location-permission-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleLocationPromptRequest}
+              disabled={locationStatus === "loading"}
+            >
+              {locationStatus === "loading"
+                ? storeContent.locationPromptLoading
+                : storeContent.locationPromptAction}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleLocationPromptDismiss}
+              disabled={locationStatus === "loading"}
+            >
+              {storeContent.locationPromptDismiss}
+            </button>
+          </div>
+        </aside>
+      ) : null}
+
       <main
         id="main-content"
         ref={mainRef}
@@ -418,13 +638,26 @@ export default function App() {
         tabIndex={-1}
       >
         {renderPage(currentRoute.key, content, {
-          contactContent,
+          language,
+          locationStatus,
+          onRequestLocation: handleLocationPromptRequest,
           onGoToMenu: () => navigateTo("menu"),
+          onGoToStore: () => navigateTo("store"),
           onGoToContact: () => navigateTo("contact"),
-          onGoToProcess: () => navigateTo("process"),
+          onGoToProcess: () => navigateTo("intro", { sectionId: "intro-process" }),
           storeStatus,
+          storeContent,
+          userLocation,
         })}
       </main>
+
+      <FloatingContactRail
+        contact={storeContent}
+        footerSocials={content.footer.socials}
+        hidden={isMobileViewport && isNavOpen}
+        language={language}
+        storeStatus={storeStatus}
+      />
 
       <SiteFooter
         content={content}

@@ -9,6 +9,7 @@ import "./styles/pages/features.css";
 import "./styles/pages/process.css";
 import "./styles/pages/menu.css";
 import "./styles/pages/reviews.css";
+import "./styles/pages/activities.css";
 import "./styles/pages/careers.css";
 import "./styles/pages/contact.css";
 import "./styles/animations.css";

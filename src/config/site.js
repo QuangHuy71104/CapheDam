@@ -1,10 +1,9 @@
 export const ROUTES = [
   { key: "intro", path: "/gioi-thieu" },
-  { key: "features", path: "/diem-noi-bat" },
-  { key: "process", path: "/quy-trinh" },
   { key: "menu", path: "/menu" },
-  { key: "reviews", path: "/danh-gia" },
+  { key: "activities", path: "/hoat-dong" },
   { key: "careers", path: "/tuyen-dung" },
+  { key: "store", path: "/cua-hang" },
   { key: "contact", path: "/lien-he" },
 ];
 

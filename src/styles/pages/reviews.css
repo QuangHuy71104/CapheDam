@@ -4,12 +4,6 @@
   isolation: isolate;
 }
 
-.reviews-stage {
-  position: relative;
-  overflow: visible;
-  padding-top: clamp(170px, 15vw, 230px);
-}
-
 .reviews-lamp-rail {
   --reviews-beam-top: clamp(10px, 1.15vw, 16px);
   --reviews-beam-height: clamp(18px, 1.75vw, 24px);
@@ -549,10 +543,6 @@
 }
 
 @media (max-width: 1180px) {
-  .reviews-stage {
-    padding-top: clamp(148px, 20vw, 196px);
-  }
-
   .reviews-lamp-rail {
     top: clamp(-74px, -10vw, -34px);
     left: clamp(28px, 4.2vw, 56px);
@@ -588,10 +578,6 @@
 }
 
 @media (max-width: 760px) {
-  .reviews-stage {
-    padding-top: clamp(124px, 32vw, 164px);
-  }
-
   .reviews-lamp-rail {
     top: clamp(-40px, -8vw, -18px);
     left: clamp(18px, 8vw, 36px);

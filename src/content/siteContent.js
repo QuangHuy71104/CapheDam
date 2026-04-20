@@ -1,10 +1,9 @@
 ﻿export const ROUTES = [
   { key: "intro", path: "/gioi-thieu" },
-  { key: "features", path: "/diem-noi-bat" },
-  { key: "process", path: "/quy-trinh" },
   { key: "menu", path: "/menu" },
-  { key: "reviews", path: "/danh-gia" },
+  { key: "activities", path: "/hoat-dong" },
   { key: "careers", path: "/tuyen-dung" },
+  { key: "store", path: "/cua-hang" },
   { key: "contact", path: "/lien-he" },
 ];
 
@@ -13,7 +12,7 @@ export const DEFAULT_PATH = ROUTES[0].path;
 export const LANGUAGE_STORAGE_KEY = "caphedam-language";
 export const SUPPORTED_LANGUAGES = ["vi", "en"];
 
-const FACEBOOK_ICON_SVG = `<svg viewBox="0 0 36 36" class="x1lliihq x1tzjh5l x1k90msu x2h7rmj x1qfuztq x14rh7hd" style="--x-color:var(--fb-logo)" fill="currentColor" height="40" width="40"><path d="M20.181 35.87C29.094 34.791 36 27.202 36 18c0-9.941-8.059-18-18-18S0 8.059 0 18c0 8.442 5.811 15.526 13.652 17.471L14 34h5.5l.681 1.87Z"></path><path class="xe3v8dz" d="M13.651 35.471v-11.97H9.936V18h3.715v-2.37c0-6.127 2.772-8.964 8.784-8.964 1.138 0 3.103.223 3.91.446v4.983c-.425-.043-1.167-.065-2.081-.065-2.952 0-4.09 1.116-4.09 4.025V18h5.883l-1.008 5.5h-4.867v12.37a18.183 18.183 0 0 1-6.53-.399Z"></path></svg>`;
+const FACEBOOK_ICON_SRC = "/images/ui/facebook.png";
 
 export const CONTENT = {
   vi: {
@@ -47,17 +46,18 @@ export const CONTENT = {
     },
     header: {
       availabilityLabel: "Mở cửa mỗi ngày",
-      availabilityHours: "6:00 - 17:00",
+      availabilityHours: "5:30 - 17:00",
       statusOpen: "Đang mở",
       statusClosed: "Đã đóng",
     },
     navLabels: {
       intro: "Giới thiệu",
-      features: "Điểm nổi bật",
       process: "Quy trình",
       menu: "Thực đơn",
       reviews: "Đánh giá",
+      activities: "Hoạt động",
       careers: "Tuyển dụng",
+      store: "Cửa hàng",
       contact: "Liên hệ",
     },
     intro: {
@@ -73,7 +73,7 @@ export const CONTENT = {
         "Luồng phục vụ gọn, phù hợp khách ghé nhanh buổi sáng, buổi trưa và cuối ngày.",
       ],
       badge: "Cà phê mang đi",
-      openHours: "Mở cửa mỗi ngày 6:00 - 17:00",
+      openHours: "Mở cửa mỗi ngày 5:30 - 17:00",
       imageAlt: "Đồ uống mang về tại Cà phê Đạm",
       serviceModelLabel: "Mô hình phục vụ",
       serviceModelTitle: "Gọi tại quầy, lấy nhanh, mang đi liền.",
@@ -83,7 +83,7 @@ export const CONTENT = {
     stats: [
       { value: "2-7 phút", label: "thời gian chuẩn bị mỗi đơn" },
       { value: "6 chi nhánh", label: "đã cập nhật địa chỉ thực tế" },
-      { value: "6:00-17:00", label: "phục vụ liên tục mỗi ngày" },
+      { value: "5:30-17:00", label: "phục vụ liên tục mỗi ngày" },
     ],
     about: {
       sectionKicker: "Giới thiệu",
@@ -246,6 +246,16 @@ export const CONTENT = {
         "Giá dưới đây được cập nhật theo bảng menu quán, mỗi món đều hiển thị đủ 2 size M và L để chọn nhanh hơn.",
       visualSlotLabel: "Ảnh món",
       visualSlotHint: "",
+      searchLabel: "Tìm món nhanh",
+      searchPlaceholder: "Tìm theo tên món, mô tả hoặc tag...",
+      filterLabel: "Phân loại theo nhóm món",
+      allTagLabel: "Tất cả",
+      tagOrder: ["Cà phê", "Trà", "Cam", "Khác"],
+      clearFiltersLabel: "Xóa bộ lọc",
+      resultsPrefix: "Hiển thị",
+      resultsSuffix: "món",
+      emptyTitle: "Không tìm thấy món phù hợp",
+      emptyDescription: "Thử từ khóa khác hoặc chọn lại tag để xem toàn bộ menu.",
       items: [
         {
           name: "Cà phê đá",
@@ -393,7 +403,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton tắc",
-          tag: "Lipton",
+          tag: "Trà",
           desc: "Nền trà Lipton thanh nhẹ, kết hợp vị tắc tươi mát.",
           price: "M 15k • L 19k",
           note: "Nhẹ trà, dễ uống",
@@ -402,7 +412,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton sữa (tắc)",
-          tag: "Lipton",
+          tag: "Trà",
           desc: "Trà Lipton pha cùng sữa cho vị tròn hơn và hậu dịu.",
           price: "M 18k • L 22k",
           note: "Trà sữa kiểu quán",
@@ -411,7 +421,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton xí muội",
-          tag: "Lipton",
+          tag: "Trà",
           desc: "Trà chua ngọt hài hòa, thêm chiều sâu vị từ xí muội.",
           price: "M 18k • L 22k",
           note: "Chua ngọt đậm vị",
@@ -420,7 +430,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton mật ong (tắc)",
-          tag: "Lipton",
+          tag: "Trà",
           desc: "Trà tắc dịu lại với mật ong, thơm và dễ uống.",
           price: "M 21k • L 25k",
           note: "Mật ong cân vị chua",
@@ -429,7 +439,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton Midori",
-          tag: "Lipton",
+          tag: "Trà",
           desc: "Biến tấu trà Lipton với hương Midori nổi bật.",
           price: "M 28k • L 32k",
           note: "Hương vị đặc biệt",
@@ -488,6 +498,16 @@ export const CONTENT = {
         "Bạn có thể báo mức đường và đá ngay lúc gọi để quầy làm đúng khẩu vị.",
         "Quán có trà đá nhưng quán xin phép lấy 1k tiền ly ạ",
       ],
+      deliveryNotice: {
+        kicker: "Hỗ trợ giao nước",
+        title: "Quán có hỗ trợ giao nước cho các khu vực lân cận chi nhánh.",
+        description:
+          "Bạn vui lòng liên hệ cửa hàng gần bạn để nhân viên tư vấn khu vực giao và thời gian nhận đơn cụ thể.",
+        contactHint: "Bạn cũng có thể đặt món nhanh qua ứng dụng Shopee Food.",
+        contactAction: "Tìm cửa hàng gần bạn",
+        shopeeFoodAction: "Đặt qua Shopee Food",
+        shopeeFoodHref: "https://shopeefood.vn/ho-chi-minh/dam-cafe-tra",
+      },
     },
     reviews: {
       sectionKicker: "Khách chia sẻ",
@@ -534,15 +554,91 @@ export const CONTENT = {
         "Đóng gói chắc tay, phù hợp khách cần mang đi xa.",
       ],
     },
+    activities: {
+      sectionKicker: "Hoạt động",
+      title: "Các hoạt động nội bộ giúp đội ngũ giữ nhịp với nhau ngoài giờ bán.",
+      description:
+        "Ngoài thời gian đứng quầy, đội ngũ vẫn có những hoạt động riêng để giữ sức bền, gắn kết, chăm không gian quán và chuẩn bị cho các dịp đặc biệt.",
+      overviewLabel: "Mở rộng theo nhu cầu",
+      overviewTitle: "Trang này được dựng theo dạng nhóm nội dung để quán có thể thêm hoạt động mới bất cứ lúc nào.",
+      overviewText:
+        "Hiện mình khởi tạo sẵn 4 nhóm: thể thao, du lịch, dọn vệ sinh và đón lễ. Khi cần, chỉ việc thêm nhóm mới vào danh sách bên dưới là có thêm block hiển thị tương ứng.",
+      highlights: [
+        { value: "4 nhóm", label: "đã dựng sẵn để nhập nội dung" },
+        { value: "Linh hoạt", label: "thêm hoạt động mới mà không cần đổi layout" },
+        { value: "Nội bộ", label: "ưu tiên gắn kết đội và giữ không gian chỉn chu" },
+      ],
+      cadenceLabel: "Nhịp tổ chức",
+      categories: [
+        {
+          tone: "sport",
+          label: "Thể thao",
+          title: "Các buổi vận động để giữ sức bền và tinh thần phối hợp.",
+          description:
+            "Nhóm thể thao phù hợp cho đá banh, chạy bộ, cầu lông hoặc các buổi vận động ngắn sau ca để xả nhịp và tăng sự kết nối giữa các ca.",
+          cadence: "Theo tuần hoặc theo tháng",
+          items: [
+            "Có thể ghi lại môn chơi, địa điểm và thành viên tham gia.",
+            "Phù hợp cho các hoạt động theo đội nhỏ hoặc giao lưu giữa chi nhánh.",
+            "Dễ bổ sung thêm ảnh, kết quả hoặc lịch hẹn ở bước sau.",
+          ],
+        },
+        {
+          tone: "travel",
+          label: "Du lịch",
+          title: "Những chuyến đi ngắn để đổi không khí và tăng trải nghiệm chung.",
+          description:
+            "Nhóm này dùng cho picnic, đi biển, dã ngoại cuối tuần hoặc các chuyến đi kết hợp nghỉ ngơi sau giai đoạn vận hành dày.",
+          cadence: "Theo đợt hoặc theo quý",
+          items: [
+            "Có thể thêm lịch trình, danh sách điểm đến và ghi chú chuẩn bị.",
+            "Phù hợp cho hoạt động toàn đội hoặc từng cụm chi nhánh.",
+            "Giữ lại như một kho nội dung văn hóa nội bộ về sau.",
+          ],
+        },
+        {
+          tone: "cleanup",
+          label: "Dọn vệ sinh",
+          title: "Các buổi tổng vệ sinh và chỉnh trang không gian làm việc.",
+          description:
+            "Ngoài vệ sinh hằng ngày theo ca, nhóm này phù hợp cho những buổi tổng dọn, sắp lại quầy kệ, kho vật tư và khu vực khách dễ nhìn thấy.",
+          cadence: "Định kỳ theo tháng",
+          items: [
+            "Có thể thêm checklist theo từng khu vực để dễ theo dõi.",
+            "Phù hợp cho việc chụp trước và sau để nhìn rõ thay đổi.",
+            "Giúp nội dung hoạt động không chỉ mang tính vui chơi mà còn gắn với vận hành thực tế.",
+          ],
+        },
+        {
+          tone: "holiday",
+          label: "Đón lễ",
+          title: "Chuẩn bị các dịp lễ, trang trí nhỏ và hoạt động theo mùa.",
+          description:
+            "Nhóm này dùng cho Noel, Tết, Trung thu, khai trương, sinh nhật hoặc các dịp nội bộ cần trang trí, phân công và cập nhật hình ảnh.",
+          cadence: "Theo mùa hoặc theo sự kiện",
+          items: [
+            "Có thể thêm danh sách việc cần làm và người phụ trách.",
+            "Thuận tiện để lưu lại ý tưởng trang trí và các mốc triển khai.",
+            "Sau này có thể mở rộng sang hoạt động thiện nguyện, workshop hoặc training nội bộ.",
+          ],
+        },
+      ],
+      noteTitle: "Cách thêm hoạt động mới",
+      noteItems: [
+        "Chỉ cần thêm một object mới vào mảng activities.categories là sẽ có thêm một block mới trên trang.",
+        "Mỗi object hiện chỉ cần các trường cơ bản: tone, label, title, description, cadence và items.",
+        "Nếu cần mở rộng sau này, mình có thể thêm ảnh, timeline, người phụ trách hoặc album cho từng hoạt động.",
+      ],
+    },
     careers: {
       sectionKicker: "Tuyển dụng",
-      title: "Quán hiện chỉ tuyển nhân viên Part-time và Full-time.",
+      title: "Quán hiện chỉ tuyển nhân viên Part\u2011time và Full\u2011time.",
       description:
-        "Cà phê Đạm tuyển theo ca cố định trong khung 6:00 - 17:00, phù hợp với môi trường takeaway cần đúng giờ, gọn nhịp và phối hợp rõ ràng.",
+        "Cà phê Đạm tuyển theo ca cố định trong khung 5:30 - 17:00, phù hợp với môi trường takeaway cần đúng giờ, gọn nhịp và phối hợp rõ ràng.",
       spotlightLabel: "Ca làm & mức lương",
       spotlightValue: "21k/giờ",
       spotlightText:
-        "Part-time sáng: 6:00 - 12:00, Part-time chiều: 12:00 - 17:00, Full-time: 6:00 - 17:00.",
+        "Part-time sáng: 6:00 - 12:00, Part-time chiều: 12:00 - 17:00, Full-time: 5:30 - 17:00.",
       positions: [
         {
           title: "Nhân viên Part-time",
@@ -559,7 +655,7 @@ export const CONTENT = {
           type: "Full-time",
           text: "Làm xuyên khung giờ hoạt động của quán, phối hợp cùng đội để giữ nhịp phục vụ ổn định từ đầu đến cuối ca.",
           bullets: [
-            "Ca Full-time: 6:00 - 17:00.",
+            "Ca Full-time: 5:30 - 17:00.",
             "Lương: 21k/giờ.",
             "Ưu tiên ứng viên đúng giờ và làm việc ổn định.",
           ],
@@ -578,7 +674,7 @@ export const CONTENT = {
           name: "Chi nhánh Minh Khai 1",
           area: "147A Nguyễn Thị Minh Khai, Phường Phạm Ngũ Lão, Bến Thành",
           contact: {
-            name: "Ms. Linh",
+            name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
             phone: "0971001506",
           },
@@ -587,7 +683,7 @@ export const CONTENT = {
           name: "Chi nhánh Minh Khai 2",
           area: "123 Nguyễn Thị Minh Khai, Phường Phạm Ngũ Lão, Bến Thành",
           contact: {
-            name: "Ms. Linh",
+            name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
             phone: "0971001506",
           },
@@ -596,16 +692,16 @@ export const CONTENT = {
           name: "Chi nhánh Nam Kỳ Khởi Nghĩa",
           area: "151C Nam Kỳ Khởi Nghĩa, Phường 6, Xuân Hòa",
           contact: {
-            name: "Ms. Linh",
+            name: "anh Đạm",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
-            phone: "0971001506",
+            phone: "0987383577",
           },
         },
         {
           name: "Chi nhánh Điện Biên Phủ",
           area: "435 Điện Biên Phủ, Phường 3, Bàn Cờ",
           contact: {
-            name: "Ms. Linh",
+            name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
             phone: "0971001506",
           },
@@ -614,7 +710,7 @@ export const CONTENT = {
           name: "Chi nhánh Phạm Đình Hổ",
           area: "49 Phạm Đình Hổ, Phường 2, Bình Tây",
           contact: {
-            name: "Ms. Linh",
+            name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
             phone: "0971001506",
           },
@@ -623,7 +719,7 @@ export const CONTENT = {
           name: "Chi nhánh Tùng Thiện Vương",
           area: "415 Tùng Thiện Vương, Phường Xóm Củi, Phú Định",
           contact: {
-            name: "Ms. Linh",
+            name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
             phone: "0971001506",
           },
@@ -640,21 +736,74 @@ export const CONTENT = {
     },
     contact: {
       sectionKicker: "Liên hệ",
-      title: "Tìm chi nhánh phù hợp",
-      description: "Xem địa chỉ thật và mở Google Maps để chọn chi nhánh thuận đường nhất.",
-      primaryAction: "Mở Maps",
-      secondaryAction: "Xem chi nhánh",
-      details: [],
-      branches: [],
-      supportItems: [],
+      title: "Gửi lời nhắn cho Cà phê Đạm",
+      description:
+        "Điền form dưới đây nếu bạn cần hỏi về cửa hàng, góp ý trải nghiệm, hợp tác hoặc cần quán liên hệ lại để hỗ trợ nhanh hơn.",
+      formKicker: "Form liên hệ",
+      formTitle: "Để lại thông tin cơ bản",
+      formDescription:
+        "Càng ghi rõ nội dung và chi nhánh liên quan, quán càng dễ kiểm tra và phản hồi đúng việc hơn.",
+      quickFacts: [
+        { label: "Phù hợp cho", value: "Hỏi cửa hàng • Góp ý • Hợp tác" },
+        { label: "Khung giờ quán", value: "5:30 - 17:00 mỗi ngày" },
+        { label: "Ưu tiên", value: "Lời nhắn rõ nội dung sẽ dễ xử lý hơn" },
+      ],
+      supportItems: [
+        {
+          title: "Hỏi đúng nhóm nội dung",
+          text: "Bạn có thể dùng form này cho câu hỏi về cửa hàng, góp ý trải nghiệm mua mang về, hợp tác hoặc nhu cầu cần quán phản hồi lại.",
+        },
+        {
+          title: "Ghi rõ chi nhánh nếu có",
+          text: "Nếu nội dung liên quan tới một cửa hàng cụ thể, hãy ghi tên chi nhánh hoặc trục đường để quán kiểm tra nhanh hơn.",
+        },
+        {
+          title: "Để lại số dễ liên hệ lại",
+          text: "Số điện thoại vẫn là cách nhanh nhất để quán xác nhận thêm thông tin khi cần.",
+        },
+      ],
+      nameLabel: "Họ và tên",
+      namePlaceholder: "Ví dụ: Nguyễn Văn A",
+      phoneLabel: "Số điện thoại",
+      phonePlaceholder: "Ví dụ: 09xxxxxxxx",
+      emailLabel: "Email",
+      emailPlaceholder: "Nếu bạn muốn nhận phản hồi qua email",
+      topicLabel: "Nhóm nội dung",
+      topicPlaceholder: "Chọn nội dung muốn liên hệ",
+      topicOptions: [
+        { value: "store", label: "Hỏi về cửa hàng" },
+        { value: "feedback", label: "Góp ý trải nghiệm" },
+        { value: "partner", label: "Hợp tác / làm việc" },
+        { value: "recruitment", label: "Tuyển dụng" },
+        { value: "other", label: "Khác" },
+      ],
+      branchLabel: "Chi nhánh liên quan",
+      branchPlaceholder: "Ví dụ: Nam Kỳ Khởi Nghĩa (không bắt buộc)",
+      messageLabel: "Lời nhắn",
+      messagePlaceholder: "Mô tả ngắn gọn điều bạn cần quán hỗ trợ...",
+      submitLabel: "Gửi thông tin",
+      submittingLabel: "Đang gửi...",
+      resetLabel: "Làm lại",
+      successMessage:
+        "Thông tin đã được gửi. Bạn có thể kiểm tra dữ liệu mới trong Google Sheets đã kết nối.",
+      submitErrorMessage:
+        "Không gửi được biểu mẫu tới Google Sheets. Vui lòng thử lại sau hoặc kiểm tra lại cấu hình webhook.",
+      submitConfigError:
+        "Form chưa được nối với Google Sheets. Hãy cấu hình VITE_CONTACT_WEBHOOK_URL trước khi dùng thật.",
+      noticeTitle: "Lưu ý",
+      noticeText:
+        "Form này đang gửi trực tiếp sang Google Sheets thông qua Apps Script web app khi biến môi trường webhook đã được cấu hình.",
+      validationName: "Vui lòng nhập họ và tên.",
+      validationPhone: "Vui lòng nhập số điện thoại.",
+      validationMessage: "Vui lòng nhập lời nhắn cần liên hệ.",
     },
     footer: {
       text: "Cà phê Đạm phục vụ mang đi mỗi ngày với nhịp ra món nhanh, hương vị ổn định và đóng gói chắc tay để bạn luôn nhận ly đúng chuẩn.",
       hoursLabel: "Giờ mở cửa",
-      hoursValue: "6:00 - 17:00",
+      hoursValue: "5:30 - 17:00",
       ribbonItems: [
         "Pha nhanh 2-7 phút",
-        "Mở cửa 6:00 - 17:00",
+        "Mở cửa 5:30 - 17:00",
         "Menu đầy đủ size M/L",
         "Đóng nắp chắc tay",
         "Giữ vị ổn định mỗi ly",
@@ -673,30 +822,30 @@ export const CONTENT = {
           title: "Về Cà phê Đạm",
           links: [
             { label: "Câu chuyện thương hiệu", route: "intro" },
-            { label: "Điểm nổi bật vận hành", route: "features" },
-            { label: "Quy trình pha chế", route: "process" },
+            { label: "Quy trình phục vụ", route: "intro", sectionId: "intro-process" },
+            { label: "Khách hàng chia sẻ", route: "intro", sectionId: "intro-reviews" },
           ],
         },
         {
-          title: "Thực đơn & gọi món",
+          title: "Hoạt động & đội ngũ",
+          links: [
+            { label: "Hoạt động nội bộ", route: "activities" },
+            { label: "Ứng tuyển tại quán", route: "careers" },
+            { label: "Tìm cửa hàng gần bạn", route: "store" },
+          ],
+        },
+        {
+          title: "Thực đơn & hỗ trợ",
           links: [
             { label: "Xem toàn bộ menu", route: "menu" },
-            { label: "Món cà phê bán chạy", route: "menu" },
             { label: "Nhóm đồ uống khác", route: "menu" },
-          ],
-        },
-        {
-          title: "Hỗ trợ nhanh",
-          links: [
-            { label: "Tìm chi nhánh gần bạn", route: "contact" },
-            { label: "Xem đánh giá khách hàng", route: "reviews" },
-            { label: "Ứng tuyển tại quán", route: "careers" },
+            { label: "Gửi lời nhắn cho quán", route: "contact" },
           ],
         },
       ],
       socialTitle: "Theo dõi chúng tôi",
       socials: [
-        { label: "Facebook", shortLabel: FACEBOOK_ICON_SVG, href: "https://www.facebook.com/DAMcoffee/" },
+        { label: "Facebook", iconSrc: FACEBOOK_ICON_SRC, href: "https://www.facebook.com/DAMcoffee/" },
       ],
       rights: "Bảo lưu mọi quyền.",
     },
@@ -732,17 +881,18 @@ export const CONTENT = {
     },
     header: {
       availabilityLabel: "Open daily",
-      availabilityHours: "6:00 - 17:00",
+      availabilityHours: "5:30 - 17:00",
       statusOpen: "Open now",
       statusClosed: "Closed now",
     },
     navLabels: {
       intro: "About",
-      features: "Highlights",
       process: "Process",
       menu: "Menu",
       reviews: "Reviews",
+      activities: "Activities",
       careers: "Careers",
+      store: "Stores",
       contact: "Contact",
     },
     intro: {
@@ -758,7 +908,7 @@ export const CONTENT = {
         "The service flow is intentionally compact for busy morning, lunch, and end-of-day traffic.",
       ],
       badge: "Takeaway Coffee",
-      openHours: "Open daily 6:00 - 17:00",
+      openHours: "Open daily 5:30 - 17:00",
       imageAlt: "Takeaway drinks at Dam Coffee",
       serviceModelLabel: "Service model",
       serviceModelTitle: "Order at the counter, pick up fast, and move on.",
@@ -768,7 +918,7 @@ export const CONTENT = {
     stats: [
       { value: "2-7 mins", label: "average prep time per order" },
       { value: "6 branches", label: "updated with real addresses" },
-      { value: "6:00-17:00", label: "serving continuously every day" },
+      { value: "5:30-17:00", label: "serving continuously every day" },
     ],
     about: {
       sectionKicker: "About",
@@ -931,6 +1081,16 @@ export const CONTENT = {
         "Prices are updated from the current menu board, with both M and L sizes shown for each drink.",
       visualSlotLabel: "Drink visual",
       visualSlotHint: "",
+      searchLabel: "Find drinks faster",
+      searchPlaceholder: "Search by drink name, description, or tag...",
+      filterLabel: "Browse by drink category",
+      allTagLabel: "All",
+      tagOrder: ["Coffee", "Tea", "Orange", "Others"],
+      clearFiltersLabel: "Clear filters",
+      resultsPrefix: "Showing",
+      resultsSuffix: "items",
+      emptyTitle: "No matching drinks found",
+      emptyDescription: "Try another keyword or reset the category filter to see the full menu.",
       items: [
         {
           name: "Iced Black Coffee",
@@ -1078,7 +1238,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton Kumquat",
-          tag: "Lipton",
+          tag: "Tea",
           desc: "Light Lipton tea profile with fresh kumquat notes.",
           price: "M 15k • L 19k",
           note: "Light and easy",
@@ -1087,7 +1247,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton Milk (Kumquat)",
-          tag: "Lipton",
+          tag: "Tea",
           desc: "Lipton tea with milk for a rounder and gentler taste.",
           price: "M 18k • L 22k",
           note: "Tea-milk blend",
@@ -1096,7 +1256,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton Preserved Plum",
-          tag: "Lipton",
+          tag: "Tea",
           desc: "Tea with a sweet-sour edge and preserved plum depth.",
           price: "M 18k • L 22k",
           note: "Sweet-sour profile",
@@ -1105,7 +1265,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton Honey (Kumquat)",
-          tag: "Lipton",
+          tag: "Tea",
           desc: "Kumquat Lipton tea softened with honey.",
           price: "M 21k • L 25k",
           note: "Honey-balanced",
@@ -1114,7 +1274,7 @@ export const CONTENT = {
         },
         {
           name: "Lipton Midori",
-          tag: "Lipton",
+          tag: "Tea",
           desc: "Lipton tea with a bold Midori-inspired character.",
           price: "M 28k • L 32k",
           note: "Signature variation",
@@ -1173,6 +1333,16 @@ export const CONTENT = {
         "Sweetness and ice can be adjusted when ordering.",
         "Some special drinks may sell out earlier during peak hours.",
       ],
+      deliveryNotice: {
+        kicker: "Nearby delivery support",
+        title: "We support nearby-area drink delivery around each branch.",
+        description:
+          "Please contact the branch nearest to you for specific consultation on delivery coverage and order timing.",
+        contactHint: "You can also place your order through Shopee Food.",
+        contactAction: "Find nearest branch",
+        shopeeFoodAction: "Order on Shopee Food",
+        shopeeFoodHref: "https://shopeefood.vn/ho-chi-minh/dam-cafe-tra",
+      },
     },
     reviews: {
       sectionKicker: "Customer feedback",
@@ -1219,15 +1389,91 @@ export const CONTENT = {
         "Secure sealing and packing support longer carry-out trips.",
       ],
     },
+    activities: {
+      sectionKicker: "Activities",
+      title: "Internal activities that keep the team connected beyond store hours.",
+      description:
+        "Outside the counter workflow, the team still needs shared activities to stay active, strengthen coordination, maintain the space, and prepare for special occasions.",
+      overviewLabel: "Built to expand",
+      overviewTitle: "This page is structured as editable content groups so new activities can be added at any time.",
+      overviewText:
+        "The first setup includes four groups: sports, travel, cleanup, and holiday preparation. When you need more, just add another group to the list below and the page can grow with it.",
+      highlights: [
+        { value: "4 groups", label: "ready to start entering content" },
+        { value: "Flexible", label: "new activities can be added without redesigning layout" },
+        { value: "Internal", label: "focused on team culture and a cleaner work environment" },
+      ],
+      cadenceLabel: "Suggested rhythm",
+      categories: [
+        {
+          tone: "sport",
+          label: "Sports",
+          title: "Active sessions that support stamina and team coordination.",
+          description:
+            "This group works for football, running, badminton, or shorter post-shift activities that help the team release pressure and build a stronger rhythm together.",
+          cadence: "Weekly or monthly",
+          items: [
+            "You can record the activity type, location, and participating members.",
+            "Useful for small-team matchups or branch-to-branch gatherings.",
+            "Easy to expand later with photos, results, or meetup schedules.",
+          ],
+        },
+        {
+          tone: "travel",
+          label: "Travel",
+          title: "Short trips that refresh the team and create shared memories.",
+          description:
+            "This group fits picnic days, beach outings, weekend trips, or light getaways after an intense operating period.",
+          cadence: "By campaign or by quarter",
+          items: [
+            "You can add itineraries, destinations, and prep notes.",
+            "Suitable for full-team outings or smaller branch clusters.",
+            "Works well as a long-term archive of internal culture moments.",
+          ],
+        },
+        {
+          tone: "cleanup",
+          label: "Cleanup",
+          title: "Scheduled deep-clean sessions and workspace refreshes.",
+          description:
+            "Beyond daily shift cleaning, this group is useful for full cleanup days, reorganizing the counter, storage areas, and the parts of the store customers notice most.",
+          cadence: "Monthly",
+          items: [
+            "You can add checklists by zone for easier follow-up.",
+            "Helpful for before-and-after documentation.",
+            "Keeps the activities page grounded in real operational improvement, not only social events.",
+          ],
+        },
+        {
+          tone: "holiday",
+          label: "Holiday prep",
+          title: "Seasonal decoration, celebration planning, and special-event prep.",
+          description:
+            "This group covers Christmas, Lunar New Year, Mid-Autumn, store openings, birthdays, or any internal occasion that needs decoration, assignments, and visual updates.",
+          cadence: "Seasonal or event-based",
+          items: [
+            "You can add task lists and owners for each event.",
+            "Useful for saving decoration ideas and rollout checkpoints.",
+            "Later this can expand into volunteering, workshops, or internal training content.",
+          ],
+        },
+      ],
+      noteTitle: "How to add more activities",
+      noteItems: [
+        "Add a new object to activities.categories and the page will render another content block automatically.",
+        "Each object currently only needs the basic fields: tone, label, title, description, cadence, and items.",
+        "If needed later, this page can also support photos, timelines, owners, or simple activity albums.",
+      ],
+    },
     careers: {
       sectionKicker: "Careers",
-      title: "We are currently hiring Part-time and Full-time staff only.",
+      title: "We are currently hiring Part\u2011time and Full\u2011time staff only.",
       description:
-        "Dam Coffee recruits fixed shifts within our 6:00 - 17:00 operating window for a takeaway workflow that values punctuality and clear coordination.",
+        "Dam Coffee recruits fixed shifts within our 5:30 - 17:00 operating window for a takeaway workflow that values punctuality and clear coordination.",
       spotlightLabel: "Shifts & pay rate",
       spotlightValue: "21,000 VND/hour",
       spotlightText:
-        "Part-time morning: 6:00 - 12:00, Part-time afternoon: 12:00 - 17:00, Full-time: 6:00 - 17:00.",
+        "Part-time morning: 6:00 - 12:00, Part-time afternoon: 12:00 - 17:00, Full-time: 5:30 - 17:00.",
       positions: [
         {
           title: "Part-time staff",
@@ -1244,7 +1490,7 @@ export const CONTENT = {
           type: "Full-time",
           text: "Work through the full operating window and coordinate with the team to maintain a stable service pace from opening to closing.",
           bullets: [
-            "Full-time shift: 6:00 - 17:00.",
+            "Full-time shift: 5:30 - 17:00.",
             "Pay rate: 21,000 VND/hour.",
             "Punctual and consistent attendance are prioritized.",
           ],
@@ -1281,9 +1527,9 @@ export const CONTENT = {
           name: "Nam Ky Khoi Nghia Branch",
           area: "151C Nam Ky Khoi Nghia, Ward 6, Xuan Hoa",
           contact: {
-            name: "Ms. Linh",
+            name: "Mr. Dam",
             instruction: "Message on Zalo or call this phone number",
-            phone: "0971001506",
+            phone: "0987383577",
           },
         },
         {
@@ -1325,21 +1571,74 @@ export const CONTENT = {
     },
     contact: {
       sectionKicker: "Contact",
-      title: "Find the right branch",
-      description: "Use real addresses and Google Maps links to choose the branch that fits your route.",
-      primaryAction: "Open Maps",
-      secondaryAction: "View branches",
-      details: [],
-      branches: [],
-      supportItems: [],
+      title: "Send a message to Dam Coffee",
+      description:
+        "Use the form below if you need help about stores, want to share feedback, discuss a partnership, or ask the team to contact you back.",
+      formKicker: "Contact form",
+      formTitle: "Leave your basic details",
+      formDescription:
+        "The clearer your message and the related branch, the easier it is for the team to review the right issue quickly.",
+      quickFacts: [
+        { label: "Best for", value: "Store questions • Feedback • Partnerships" },
+        { label: "Store hours", value: "5:30 - 17:00 daily" },
+        { label: "Priority", value: "Clear messages are easier to process fast" },
+      ],
+      supportItems: [
+        {
+          title: "Choose the right topic",
+          text: "This form works for store questions, takeaway experience feedback, collaboration discussions, or any case where you want the team to follow up.",
+        },
+        {
+          title: "Mention the branch when relevant",
+          text: "If your message relates to a specific store, include the branch name or street so the team can check faster.",
+        },
+        {
+          title: "Leave a reachable phone number",
+          text: "A phone number is still the fastest way for the store team to confirm extra details when needed.",
+        },
+      ],
+      nameLabel: "Full name",
+      namePlaceholder: "Example: Nguyen Van A",
+      phoneLabel: "Phone number",
+      phonePlaceholder: "Example: 09xxxxxxxx",
+      emailLabel: "Email",
+      emailPlaceholder: "Optional if you want an email reply",
+      topicLabel: "Topic",
+      topicPlaceholder: "Choose what you want to contact us about",
+      topicOptions: [
+        { value: "store", label: "Store question" },
+        { value: "feedback", label: "Customer feedback" },
+        { value: "partner", label: "Partnership / business" },
+        { value: "recruitment", label: "Recruitment" },
+        { value: "other", label: "Other" },
+      ],
+      branchLabel: "Related branch",
+      branchPlaceholder: "Example: Nam Ky Khoi Nghia (optional)",
+      messageLabel: "Message",
+      messagePlaceholder: "Describe briefly what you need help with...",
+      submitLabel: "Submit",
+      submittingLabel: "Sending...",
+      resetLabel: "Reset",
+      successMessage:
+        "The form was sent successfully. You can review the new entry in the connected Google Sheet.",
+      submitErrorMessage:
+        "The form could not be sent to Google Sheets. Please try again later or verify the webhook setup.",
+      submitConfigError:
+        "This form is not connected to Google Sheets yet. Configure VITE_CONTACT_WEBHOOK_URL before using live submissions.",
+      noticeTitle: "Note",
+      noticeText:
+        "This form sends directly to Google Sheets through an Apps Script web app once the webhook environment variable is configured.",
+      validationName: "Please enter your full name.",
+      validationPhone: "Please enter your phone number.",
+      validationMessage: "Please enter your message.",
     },
     footer: {
       text: "Dam Coffee serves takeaway drinks daily with fast prep, stable taste, and secure packaging so every cup is ready to go.",
       hoursLabel: "Opening hours",
-      hoursValue: "6:00 - 17:00",
+      hoursValue: "5:30 - 17:00",
       ribbonItems: [
         "Fast prep in 2-7 minutes",
-        "Open daily 6:00 - 17:00",
+        "Open daily 5:30 - 17:00",
         "Menu with clear M/L sizes",
         "Secure cup sealing",
         "Consistent flavor every cup",
@@ -1358,30 +1657,30 @@ export const CONTENT = {
           title: "About Dam Coffee",
           links: [
             { label: "Brand story", route: "intro" },
-            { label: "Service highlights", route: "features" },
-            { label: "Preparation process", route: "process" },
+            { label: "Service workflow", route: "intro", sectionId: "intro-process" },
+            { label: "Customer feedback", route: "intro", sectionId: "intro-reviews" },
           ],
         },
         {
-          title: "Menu & ordering",
+          title: "Activities & team",
+          links: [
+            { label: "Team activities", route: "activities" },
+            { label: "Join our team", route: "careers" },
+            { label: "Find your nearest store", route: "store" },
+          ],
+        },
+        {
+          title: "Menu & support",
           links: [
             { label: "View full menu", route: "menu" },
-            { label: "Best-selling coffee", route: "menu" },
-            { label: "Other drink categories", route: "menu" },
-          ],
-        },
-        {
-          title: "Quick support",
-          links: [
-            { label: "Find your nearest branch", route: "contact" },
-            { label: "Customer reviews", route: "reviews" },
-            { label: "Join our team", route: "careers" },
+            { label: "Browse drink categories", route: "menu" },
+            { label: "Send the team a message", route: "contact" },
           ],
         },
       ],
       socialTitle: "Follow us",
       socials: [
-        { label: "Facebook", shortLabel: FACEBOOK_ICON_SVG, href: "https://www.facebook.com/DAMcoffee/" },
+        { label: "Facebook", iconSrc: FACEBOOK_ICON_SRC, href: "https://www.facebook.com/DAMcoffee/" },
       ],
       rights: "All rights reserved.",
     },

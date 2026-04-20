@@ -1,7 +1,9 @@
+import { ProcessItem } from "../components/common/ProcessItem.jsx";
+import { ReviewCard } from "../components/common/ReviewCard.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
 
-export function IntroPage({ content, heroImage, onGoToMenu, onGoToContact, storeStatus }) {
-  const { intro, stats, about, service, faq, header } = content;
+export function IntroPage({ content, heroImage, onGoToMenu, onGoToStore, storeStatus }) {
+  const { intro, stats, about, process, reviews, service, faq, header } = content;
   const floatingDecorItems = [
     {
       id: "bean-top-left-xl",
@@ -120,14 +122,16 @@ export function IntroPage({ content, heroImage, onGoToMenu, onGoToContact, store
       <section className="hero container fade-in" aria-labelledby="hero-title">
         <div className="hero-content">
           <p className="eyebrow">{intro.eyebrow}</p>
-          <h1 id="hero-title">{intro.title}</h1>
+          <h1 className="intro-hero-title" id="hero-title">
+            {intro.title}
+          </h1>
           <p className="hero-desc">{intro.description}</p>
 
           <div className="hero-actions">
             <button type="button" className="btn btn-primary" onClick={onGoToMenu}>
               {intro.primaryAction}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={onGoToContact}>
+            <button type="button" className="btn btn-secondary" onClick={onGoToStore}>
               {intro.secondaryAction}
             </button>
           </div>
@@ -283,6 +287,91 @@ export function IntroPage({ content, heroImage, onGoToMenu, onGoToContact, store
                 ))}
               </div>
             </aside>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="intro-process"
+        className="section container fade-in process-section"
+        aria-labelledby="process-title"
+      >
+        <div className="section-stage">
+          <SectionHeading
+            kicker={process.sectionKicker}
+            title={process.title}
+            description={process.description}
+            id="process-title"
+          />
+
+          <div className="process-apron reveal-decor" aria-hidden="true" style={{ "--card-index": 1 }}>
+            <div className="apron-wrap">
+              <div className="hanger" />
+
+              <div className="apron">
+                <div className="strap-inner-loop" />
+                <div className="button button-left" />
+                <div className="button button-right" />
+                <div className="body" />
+                <div className="pocket" />
+                <div className="label" />
+              </div>
+            </div>
+          </div>
+
+          <div className="process-grid">
+            {process.items.map((item, index) => (
+              <ProcessItem
+                key={item.title}
+                index={`0${index + 1}`}
+                title={item.title}
+                text={item.text}
+                cardIndex={index + 1}
+              />
+            ))}
+          </div>
+
+          <div className="page-note">
+            <h3>{process.noteTitle}</h3>
+            <ul className="page-note-list">
+              {process.noteItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="intro-reviews"
+        className="section container fade-in reviews-section"
+        aria-labelledby="reviews-title"
+      >
+        <div className="section-stage reviews-stage">
+          <SectionHeading
+            kicker={reviews.sectionKicker}
+            title={reviews.title}
+            description={reviews.description}
+            id="reviews-title"
+          />
+
+          <div className="page-note">
+            <h3>{reviews.noteTitle}</h3>
+            <ul className="page-note-list">
+              {reviews.noteItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="review-grid">
+            {reviews.items.map((testimonial, index) => (
+              <ReviewCard
+                key={`${testimonial.author}-${testimonial.role}`}
+                cardIndex={index + 1}
+                {...testimonial}
+              />
+            ))}
           </div>
         </div>
       </section>
