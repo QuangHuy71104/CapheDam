@@ -1,5 +1,6 @@
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useId, useMemo, useState } from "react";
 import { BranchContactActions } from "../components/common/BranchContactActions.jsx";
+import { CustomSelect } from "../components/common/CustomSelect.jsx";
 import { createLocationDistanceSnapshot, rankBranchesByTravelDistance } from "../utils/location.js";
 import { createGoogleMapsLinks, getBranchMapQuery } from "../utils/maps.js";
 
@@ -101,6 +102,7 @@ export function ContactPage({
     ? `${userLocation.latitude.toFixed(6)}:${userLocation.longitude.toFixed(6)}`
     : "idle";
   const [travelSnapshot, setTravelSnapshot] = useState(null);
+  const branchSelectLabelId = useId();
 
   useEffect(() => {
     let isActive = true;
@@ -193,6 +195,23 @@ export function ContactPage({
       : contact.locationAssistAction;
   const isStoreOpen = storeStatus?.isOpen ?? true;
   const supportHours = storeStatus?.hours ?? "5:30 - 17:00";
+  const branchOptions = branches.map((branch) => {
+    const branchDistanceLabel = formatDistance(
+      branch.distanceKm,
+      branch.distanceType,
+      language,
+      contact
+    );
+
+    return {
+      value: branch.name,
+      label: branch.name,
+      description: branchDistanceLabel || branch.locality,
+      triggerLabel: branchDistanceLabel
+        ? `${branch.name} - ${branchDistanceLabel}`
+        : `${branch.name} - ${branch.locality}`,
+    };
+  });
   const closedContactNotice = {
     title: contact.closedContactTitle,
     description: contact.closedContactDescription,
@@ -280,31 +299,16 @@ export function ContactPage({
               </div>
 
               <div className="branch-selector branch-selector-inline reveal-panel" style={{ "--card-index": 2 }}>
-                <label htmlFor="branch-select">{contact.branchSelectorLabel}</label>
-                <select
+                <span className="branch-selector-label" id={branchSelectLabelId}>
+                  {contact.branchSelectorLabel}
+                </span>
+                <CustomSelect
                   id="branch-select"
-                  name="branch"
-                  autoComplete="off"
                   value={selectedBranch?.name ?? ""}
-                  onChange={(event) => handleBranchSelect(event.target.value)}
-                >
-                  {branches.map((branch) => {
-                    const branchDistanceLabel = formatDistance(
-                      branch.distanceKm,
-                      branch.distanceType,
-                      language,
-                      contact
-                    );
-
-                    return (
-                      <option key={branch.name} value={branch.name}>
-                        {branchDistanceLabel
-                          ? `${branch.name} - ${branchDistanceLabel}`
-                          : `${branch.name} - ${branch.locality}`}
-                      </option>
-                    );
-                  })}
-                </select>
+                  ariaLabelledBy={branchSelectLabelId}
+                  onChange={handleBranchSelect}
+                  options={branchOptions}
+                />
                 {contact.branchSelectorDescription ? <p>{contact.branchSelectorDescription}</p> : null}
               </div>
             </div>

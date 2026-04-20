@@ -1,18 +1,18 @@
 const SHEET_NAME = "Contact";
 const HEADERS = [
-  "Created At",
-  "Submitted At ISO",
-  "Language",
-  "Name",
-  "Phone",
+  "Thời gian ghi nhận",
+  "Thời gian khách gửi",
+  "Ngôn ngữ",
+  "Họ và tên",
+  "Số điện thoại",
   "Email",
-  "Topic Value",
-  "Topic Label",
-  "Branch",
-  "Message",
-  "Page URL",
-  "User Agent",
-  "Source",
+  "Nhóm nội dung",
+  "Nội dung khác",
+  "Chi nhánh liên quan",
+  "Lời nhắn",
+  "Trang gửi",
+  "Thiết bị / Trình duyệt",
+  "Nguồn gửi",
 ];
 
 function doGet() {
@@ -25,8 +25,11 @@ function doPost(e) {
 
   try {
     const payload = e?.parameter ?? {};
+    const name = pickFirst_(payload, ["Họ và tên", "name"]);
+    const phone = pickFirst_(payload, ["Số điện thoại", "phone"]);
+    const message = pickFirst_(payload, ["Lời nhắn", "message"]);
 
-    if (!payload.name || !payload.phone || !payload.message) {
+    if (!name || !phone || !message) {
       return jsonOutput({ ok: false, error: "missing_required_fields" });
     }
 
@@ -35,18 +38,18 @@ function doPost(e) {
 
     sheet.appendRow([
       new Date(),
-      payload.submittedAt || "",
-      payload.language || "",
-      payload.name || "",
-      payload.phone || "",
-      payload.email || "",
-      payload.topic || "",
-      payload.topicLabel || "",
-      payload.branch || "",
-      payload.message || "",
-      payload.pageUrl || "",
-      payload.userAgent || "",
-      payload.source || "",
+      pickFirst_(payload, ["Thời gian khách gửi", "submittedAt"]),
+      pickFirst_(payload, ["Ngôn ngữ", "language"]),
+      name,
+      phone,
+      pickFirst_(payload, ["Email", "email"]),
+      pickFirst_(payload, ["Nhóm nội dung", "topicLabel", "topic"]),
+      pickFirst_(payload, ["Nội dung khác", "otherTopic"]),
+      pickFirst_(payload, ["Chi nhánh liên quan", "branch"]),
+      message,
+      pickFirst_(payload, ["Trang gửi", "pageUrl"]),
+      pickFirst_(payload, ["Thiết bị / Trình duyệt", "userAgent"]),
+      pickFirst_(payload, ["Nguồn gửi", "source"]),
     ]);
 
     return jsonOutput({ ok: true });
@@ -78,4 +81,16 @@ function jsonOutput(payload) {
   return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(
     ContentService.MimeType.JSON
   );
+}
+
+function pickFirst_(payload, keys) {
+  for (let index = 0; index < keys.length; index += 1) {
+    const value = payload[keys[index]];
+
+    if (value !== undefined && value !== null && value !== "") {
+      return value;
+    }
+  }
+
+  return "";
 }

@@ -33,6 +33,25 @@ npm run build
 npm run preview
 ```
 
+## Bat AI cho chatbot ho tro
+
+Chatbot hien tai da ho tro goi AI API (OpenAI-compatible) neu co cau hinh env.
+
+Them cac bien sau vao `.env.local`:
+
+```bash
+VITE_AI_API_KEY=<your_api_key>
+VITE_AI_MODEL=gpt-4o-mini
+VITE_AI_API_BASE_URL=https://api.openai.com/v1
+VITE_AI_REQUEST_TIMEOUT_MS=12000
+```
+
+Ghi chu:
+
+- Neu khong cau hinh cac bien tren, chatbot van hoat dong bang rule-based logic nhu truoc.
+- `VITE_AI_API_BASE_URL` co the doi sang endpoint OpenAI-compatible khac (OpenRouter, Groq, v.v.) neu can.
+- Bien bat dau bang `VITE_` se duoc expose ra client, vi vay khong nen dung production key co quyen cao.
+
 ## Ghi chú nội dung
 
 Một số dữ liệu liên hệ hiện vẫn là dữ liệu mẫu như địa chỉ, số điện thoại và email trong `src/siteContent.js`. Trước khi đưa lên production, nên thay các giá trị này bằng thông tin thật của quán.

@@ -33,18 +33,19 @@ VITE_CONTACT_WEBHOOK_URL=https://script.google.com/macros/s/your-deployment-id/e
 
 Each submission stores:
 
-- server timestamp
-- browser ISO timestamp
-- language
-- name
-- phone
+- thời gian ghi nhận trên Apps Script
+- thời gian khách gửi từ trình duyệt
+- ngôn ngữ biểu mẫu
+- họ và tên
+- số điện thoại
 - email
-- topic value and label
-- branch
-- message
-- page URL
-- user agent
-- source identifier
+- nhóm nội dung
+- nội dung khác
+- chi nhánh liên quan
+- lời nhắn
+- trang gửi
+- thiết bị / trình duyệt
+- nguồn gửi
 
 ## 5. Important note
 

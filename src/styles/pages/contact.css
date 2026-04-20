@@ -143,7 +143,7 @@
     border-color 0.3s ease;
 }
 
-.branch-selector label {
+.branch-selector-label {
   color: var(--accent);
   font-size: 0.72rem;
   font-weight: 800;
@@ -151,19 +151,48 @@
   text-transform: uppercase;
 }
 
-.branch-selector select {
+.branch-selector .ui-select-trigger {
   width: 100%;
-  min-height: 48px;
+  min-height: 56px;
   border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 18px;
+  padding: 14px 18px;
   background: linear-gradient(180deg, rgba(255, 253, 248, 0.98), rgba(244, 231, 214, 0.96));
   color: var(--text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    0 10px 20px rgba(58, 35, 21, 0.06);
 }
 
-.branch-selector select:focus-visible {
+.branch-selector .ui-select-trigger:focus-visible {
   border-color: rgba(var(--accent-rgb), 0.32);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+  outline: none;
+}
+
+.branch-selector .ui-select-value {
+  font-size: clamp(0.92rem, 1.08vw, 1rem);
+  font-weight: 700;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch-selector .ui-select-trigger[data-empty="true"] .ui-select-value {
+  color: var(--muted);
+}
+
+.branch-selector .ui-select-menu {
+  gap: 8px;
+}
+
+.branch-selector .ui-select-option {
+  min-height: 62px;
+}
+
+.branch-selector .ui-select-option-description {
+  font-size: 0.82rem;
 }
 
 .branch-selector p {
@@ -178,7 +207,7 @@
   background: linear-gradient(180deg, rgba(255, 251, 246, 0.9), rgba(244, 233, 220, 0.78));
 }
 
-.branch-selector-inline label {
+.branch-selector-inline .branch-selector-label {
   justify-self: start;
   text-align: left;
 }
@@ -718,6 +747,13 @@
 }
 
 .contact-form-card {
+  --contact-form-label-size: 0.68rem;
+  --contact-form-label-spacing: 0.14em;
+  --contact-form-control-font-size: clamp(0.88rem, 0.9vw, 0.94rem);
+  --contact-form-control-line-height: 1.36;
+  --contact-form-control-min-height: 50px;
+  --contact-form-control-padding-y: 12px;
+  --contact-form-control-padding-x: 14px;
   gap: 22px;
   padding: clamp(22px, 2.6vw, 34px);
   border: 1px solid rgba(var(--accent-rgb), 0.14);
@@ -726,6 +762,16 @@
     radial-gradient(circle at top right, rgba(var(--accent-bright-rgb), 0.18), transparent 34%),
     linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(238, 224, 204, 0.92));
   box-shadow: var(--elevation-card);
+}
+
+.contact-form-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .contact-form-card-head {
@@ -739,37 +785,43 @@
 }
 
 .contact-form-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 14px 16px;
 }
 
 .contact-form-field {
   display: grid;
-  gap: 8px;
+  gap: 7px;
 }
 
 .contact-form-field-wide {
   grid-column: 1 / -1;
 }
 
-.contact-form-field span {
+.contact-form-field > .contact-form-field-label {
   color: var(--accent);
-  font-size: 0.72rem;
+  font-size: var(--contact-form-label-size);
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--contact-form-label-spacing);
   text-transform: uppercase;
 }
 
+.contact-form-field.has-error > .contact-form-field-label {
+  color: var(--danger-strong);
+}
+
 .contact-form-field input,
-.contact-form-field select,
-.contact-form-field textarea {
+.contact-form-field textarea,
+.contact-form-field .ui-select-trigger {
   width: 100%;
-  min-height: 52px;
-  padding: 14px 16px;
+  min-height: var(--contact-form-control-min-height);
+  padding: var(--contact-form-control-padding-y) var(--contact-form-control-padding-x);
   border: 1px solid rgba(var(--accent-rgb), 0.2);
   border-radius: 16px;
   background: rgba(255, 251, 246, 0.92);
   color: var(--text);
+  font-size: var(--contact-form-control-font-size);
+  line-height: var(--contact-form-control-line-height);
   transition:
     border-color 0.22s ease,
     box-shadow 0.22s ease,
@@ -785,22 +837,62 @@
 .contact-form-field input::placeholder,
 .contact-form-field textarea::placeholder {
   color: color-mix(in srgb, var(--muted) 82%, white 18%);
+  font-size: var(--contact-form-control-font-size);
+  line-height: var(--contact-form-control-line-height);
 }
 
 .contact-form-field input:focus-visible,
-.contact-form-field select:focus-visible,
-.contact-form-field textarea:focus-visible {
+.contact-form-field textarea:focus-visible,
+.contact-form-field .ui-select-trigger:focus-visible {
   border-color: rgba(var(--accent-rgb), 0.34);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
   outline: none;
 }
 
+.contact-form-field.has-error input,
+.contact-form-field.has-error textarea,
+.contact-form-field.has-error .ui-select-trigger {
+  border-color: rgba(180, 72, 60, 0.34);
+  background: rgba(255, 247, 245, 0.96);
+  box-shadow: 0 0 0 3px rgba(180, 72, 60, 0.08);
+}
+
+.contact-form-field .ui-select-trigger {
+  justify-content: space-between;
+  text-align: left;
+  box-shadow: none;
+}
+
+.contact-form-field .ui-select-trigger[data-empty="true"] .ui-select-value {
+  color: color-mix(in srgb, var(--muted) 82%, white 18%);
+}
+
+.contact-form-field .ui-select-value {
+  font-size: var(--contact-form-control-font-size);
+  line-height: var(--contact-form-control-line-height);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+.contact-form-field-error {
+  margin: -1px 2px 0;
+  color: var(--danger-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
 .contact-form-status {
   margin: 0;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-radius: 16px;
-  font-weight: 700;
-  line-height: 1.55;
+  font-size: var(--contact-form-control-font-size);
+  font-weight: 600;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .contact-form-status.is-error {

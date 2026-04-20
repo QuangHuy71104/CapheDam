@@ -2,6 +2,7 @@ import { startTransition, useCallback, useEffect, useRef, useState } from "react
 import { FloatingContactRail } from "./components/layout/FloatingContactRail.jsx";
 import { SiteHeader } from "./components/layout/SiteHeader.jsx";
 import { SiteFooter } from "./components/layout/SiteFooter.jsx";
+import { CustomerSupportChatbot } from "./components/support/CustomerSupportChatbot.jsx";
 import { LANGUAGE_STORAGE_KEY, ROUTES } from "./config/site.js";
 import { CONTACT_PAGE_CONTENT } from "./content/contactContent.js";
 import { CONTENT } from "./content/siteContent.js";
@@ -109,7 +110,13 @@ function renderPage(pageKey, content, handlers) {
         />
       );
     case "contact":
-      return <ContactFormPage contact={content.contact} language={handlers.language} />;
+      return (
+        <ContactFormPage
+          contact={content.contact}
+          language={handlers.language}
+          storeBranches={handlers.storeContent.branches}
+        />
+      );
     default:
       return <IntroPage content={content} heroImage={heroImage} {...handlers} />;
   }
@@ -650,6 +657,16 @@ export default function App() {
           userLocation,
         })}
       </main>
+
+      <CustomerSupportChatbot
+        key={`customer-support-${language}`}
+        content={content}
+        hidden={isMobileViewport && isNavOpen}
+        language={language}
+        onNavigate={navigateTo}
+        storeContent={storeContent}
+        storeStatus={storeStatus}
+      />
 
       <FloatingContactRail
         contact={storeContent}
