@@ -798,6 +798,10 @@ body.branch-contact-popup-open {
   }
 }
 
+.mobile-scroll-hint {
+  display: none;
+}
+
 @media (max-width: 1180px) {
   .section-heading-body {
     grid-template-columns: 1fr;
@@ -811,8 +815,49 @@ body.branch-contact-popup-open {
 }
 
 @media (max-width: 640px) {
+  .mobile-scroll-hint {
+    display: flex;
+    width: fit-content;
+    margin: 0 0 8px auto;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .mobile-scroll-hint-arrow {
+    display: inline-grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border: 1px solid rgba(var(--accent-rgb), 0.2);
+    border-radius: 999px;
+    background: rgba(var(--accent-rgb), 0.07);
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  :is(
+      .hero-trust-track,
+      .service-track,
+      .process-grid,
+      .review-grid,
+      .activities-grid,
+      .career-grid,
+      .hiring-branches-list,
+      .support-grid,
+      .menu-filter-list,
+      .menu-group-items
+    ):focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
   .section {
-    padding-top: 28px;
+    padding-top: 22px;
   }
 
   .section-stage,
@@ -855,6 +900,8 @@ body.branch-contact-popup-open {
 
   .btn {
     width: 100%;
+    min-height: 52px;
+    padding-inline: 20px;
   }
 
   .hero-actions {
@@ -873,7 +920,32 @@ body.branch-contact-popup-open {
   .branch-card,
   .review-card,
   .page-note {
-    padding: 22px;
+    padding: 20px;
+  }
+
+  .section-heading {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-heading-top {
+    gap: 12px;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(2rem, 10vw, 2.7rem);
+    line-height: 1;
+  }
+
+  .page-note-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-note-list {
+    grid-template-columns: 1fr;
   }
 }
 

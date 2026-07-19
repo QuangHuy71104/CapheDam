@@ -2008,7 +2008,6 @@
   .brand-mark,
   .brand-mark::before,
   .nav-status-copy::before,
-  .footer-ribbon-marquee,
   .footer-hours-frame[data-open="true"] .footer-hours-light {
     animation: none;
   }
@@ -2017,7 +2016,7 @@
     top: auto;
     right: max(12px, env(safe-area-inset-right, 0px));
     left: auto;
-    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
     transform: none;
   }
 
@@ -2026,28 +2025,44 @@
   }
 
   .floating-contact-shell {
-    gap: 4px;
-    padding: 6px;
-    border-radius: 20px;
+    display: block;
+    width: 56px;
+    height: 56px;
+    padding: 4px;
+    border-radius: 19px;
+    background: rgba(255, 250, 243, 0.96);
+    box-shadow:
+      0 18px 36px rgba(48, 28, 16, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .floating-contact-actions {
     display: none;
-    gap: 4px;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: max-content;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid rgba(91, 58, 37, 0.12);
+    border-radius: 20px;
+    background: rgba(255, 250, 243, 0.98);
+    box-shadow: 0 18px 38px rgba(48, 28, 16, 0.2);
   }
 
   .floating-contact-rail.is-mobile-expanded .floating-contact-actions {
-    display: grid;
+    display: flex;
+    animation: floating-actions-mobile-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .floating-contact-mobile-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 15px;
     background: linear-gradient(145deg, #76513b, #3c261b);
     box-shadow:
       0 12px 24px rgba(53, 31, 18, 0.2),
@@ -2060,8 +2075,8 @@
   }
 
   .floating-contact-mobile-toggle .floating-contact-vector {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     fill: currentColor;
     stroke: none;
   }
@@ -2105,7 +2120,14 @@
   }
 
   .floating-contact-action + .floating-contact-action::before {
-    top: -2px;
+    display: none;
+  }
+
+  @keyframes floating-actions-mobile-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.96);
+    }
   }
 
   @keyframes floating-picker-enter {
@@ -2133,13 +2155,25 @@
 }
 
 @media (max-width: 640px) {
+  .header {
+    background: rgba(251, 246, 239, 0.96);
+  }
+
   .nav {
-    width: min(100%, calc(100% - 20px));
-    padding: 10px 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: min(100%, calc(100% - 24px));
+    min-height: var(--header-height);
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  .brand {
+    width: auto;
+    max-width: 150px;
   }
 
   .brand-mark {
-    width: 46px;
+    width: 44px;
   }
 
   .brand {
@@ -2152,11 +2186,36 @@
   }
 
   .lang-switch {
-    width: 86px;
+    width: 76px;
   }
 
   .lang-btn {
-    padding-inline: 5px;
+    min-height: 38px;
+    padding-inline: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  .nav-controls {
+    width: auto;
+    gap: 6px;
+  }
+
+  .menu-toggle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .nav-links {
+    top: calc(var(--header-height) + 10px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    max-height: calc(100dvh - var(--header-height) - 34px - env(safe-area-inset-top, 0px));
+    padding: 14px;
+    border-radius: 24px;
+  }
+
+  .nav-backdrop {
+    inset: calc(var(--header-height) + env(safe-area-inset-top, 0px)) 0 0;
   }
 
   .brand-wordmark-header .brand-wordmark-script {
@@ -2168,37 +2227,167 @@
     font-size: 1.24rem;
   }
 
+  .footer {
+    margin-top: 32px;
+  }
+
   .footer-shell {
-    padding: 48px 0 24px;
+    padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px));
   }
 
-  .footer-brand-mark {
-    width: 84px;
-    height: 84px;
+  .footer-ribbon {
+    --ribbon-gap: 18px;
   }
 
-  .brand-wordmark-footer .brand-wordmark-script {
-    font-size: clamp(1.2rem, 6vw, 1.5rem);
-    transform: translateX(8px) rotate(-5deg);
+  .footer-ribbon-track {
+    padding: 9px 0;
   }
 
-  .brand-wordmark-footer .brand-wordmark-display {
-    font-size: clamp(2.5rem, 14vw, 3.6rem);
+  .footer-ribbon-track li {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
   }
 
   .footer-hero {
-    padding: 42px 0 32px;
+    gap: 16px;
+    padding: 20px 0 18px;
+  }
+
+  .footer-hero-copy {
+    gap: 12px;
+  }
+
+  .footer-brand-top {
+    gap: 12px;
+  }
+
+  .footer-brand-mark {
+    width: 62px;
+    height: 62px;
+    padding: 5px;
+  }
+
+  .brand-wordmark-footer .brand-wordmark-script {
+    font-size: 1.05rem;
+    transform: translateX(6px) rotate(-5deg);
+  }
+
+  .brand-wordmark-footer .brand-wordmark-display {
+    font-size: clamp(2rem, 10vw, 2.65rem);
+  }
+
+  .footer-brand-copy {
+    gap: 4px;
+  }
+
+  .footer-hero .section-kicker {
+    font-size: 0.58rem;
+  }
+
+  .footer-description {
+    max-width: 36ch;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .footer-hero-side {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .footer-hours-frame {
+    padding: 5px;
+  }
+
+  .footer-hours-lights {
+    inset: 5px;
+    display: block;
+  }
+
+  .footer-hours-light {
+    width: 7px;
+    height: 7px;
+  }
+
+  .footer-hours {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    text-align: left;
+  }
+
+  .footer-hours strong {
+    justify-self: end;
+    font-size: 0.98rem;
+  }
+
+  .footer-hours span {
+    font-size: 0.62rem;
+  }
+
+  .footer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .footer-action {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 0.82rem;
   }
 
   .footer-grid {
-    gap: 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 20px;
+    padding-top: 18px;
+  }
+
+  .footer-column {
+    gap: 10px;
+  }
+
+  .footer-links {
+    gap: 8px;
+  }
+
+  .footer-links a {
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+
+  .footer-column-title {
+    font-size: 0.64rem;
+  }
+
+  .footer-column-social {
+    grid-column: 1 / -1;
+  }
+
+  .footer-socials {
+    gap: 10px;
+  }
+
+  .footer-bottom {
+    margin-top: 18px;
+    padding-top: 14px;
+  }
+
+  .footer-note-correct {
+    font-size: 0.76rem;
+    line-height: 1.45;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .brand-mark,
   .brand-mark::before,
-  .nav-status-copy::before {
+  .nav-status-copy::before,
+  .footer-ribbon-marquee {
     animation: none;
   }
 

@@ -1,4 +1,5 @@
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import { ScrollHint } from "../components/common/ScrollHint.jsx";
 import "../styles/pages/activities.css";
 
 export function ActivitiesPage({ content }) {
@@ -35,7 +36,8 @@ export function ActivitiesPage({ content }) {
           </div>
         </section>
 
-        <div className="activities-grid">
+        <ScrollHint />
+        <div className="activities-grid" aria-label={activities.title} tabIndex="0">
           {activities.categories.map((category, index) => (
             <article
               className="activity-card reveal-card"

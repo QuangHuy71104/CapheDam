@@ -225,6 +225,14 @@
 }
 
 @media (max-width: 640px) {
+  .features-section .section-stage {
+    padding-right: 20px;
+  }
+
+  .features-shaker {
+    margin-bottom: 12px;
+  }
+
   .feature-grid {
     grid-template-columns: 1fr;
   }

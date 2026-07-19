@@ -1,7 +1,9 @@
 import { useDeferredValue, useState } from "react";
+import { CafeDisplayShelves } from "../components/common/CafeDisplayShelves.jsx";
 import { FloatingPosMockup } from "../components/common/FloatingPosMockup.jsx";
 import { MenuItem } from "../components/common/MenuItem.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import { ScrollHint } from "../components/common/ScrollHint.jsx";
 import { getRouteHref } from "../utils/navigation.js";
 import "../styles/pages/menu.css";
 
@@ -45,6 +47,12 @@ export function MenuPage({ content, onGoToStore, storeStatus }) {
 
     return haystack.includes(searchTerm);
   });
+  const groupedItems = tags
+    .map((tag) => ({
+      tag,
+      items: filteredItems.filter((item) => item.tag === tag),
+    }))
+    .filter((group) => group.items.length > 0);
   const resultsSummary = `${menu.resultsPrefix} ${filteredItems.length}/${menu.items.length} ${menu.resultsSuffix}`;
 
   function resetFilters() {
@@ -68,7 +76,9 @@ export function MenuPage({ content, onGoToStore, storeStatus }) {
   }
 
   return (
-    <section className="section container fade-in" aria-labelledby="menu-title">
+    <section className="section container fade-in menu-section" aria-labelledby="menu-title">
+      <CafeDisplayShelves className="menu-display-shelves reveal-decor" />
+
       <div className="section-stage menu-stage">
         <SectionHeading
           kicker={menu.sectionKicker}
@@ -179,8 +189,8 @@ export function MenuPage({ content, onGoToStore, storeStatus }) {
 
           <div className="menu-filter-strip">
             <span className="menu-filter-title">{menu.filterLabel}</span>
-
-            <div className="menu-filter-list" aria-label={menu.filterLabel}>
+            <ScrollHint />
+            <div className="menu-filter-list" aria-label={menu.filterLabel} tabIndex="0">
               <button
                 type="button"
                 className={`menu-filter-chip${currentTag === ALL_TAGS ? " is-active" : ""}`}
@@ -207,15 +217,30 @@ export function MenuPage({ content, onGoToStore, storeStatus }) {
 
         {filteredItems.length > 0 ? (
           <div className={`menu-grid${hasFilters ? " is-filtered" : ""}`}>
-            {filteredItems.map((item, index) => (
-              <MenuItem
-                key={`${item.tag}-${item.name}`}
-                cardIndex={index + 1}
-                placeholderLabel={menu.visualSlotLabel}
-                placeholderHint={menu.visualSlotHint}
-                {...item}
-              />
-            ))}
+            {groupedItems.map((group, groupIndex) => {
+              const headingId = `menu-group-${groupIndex + 1}`;
+
+              return (
+                <section className="menu-group" key={group.tag} aria-labelledby={headingId}>
+                  <div className="menu-group-heading">
+                    <h3 id={headingId}>{group.tag}</h3>
+                    <span>{group.items.length}</span>
+                  </div>
+                  <ScrollHint />
+                  <div className="menu-group-items" aria-label={group.tag} tabIndex="0">
+                    {group.items.map((item, itemIndex) => (
+                      <MenuItem
+                        key={`${item.tag}-${item.name}`}
+                        cardIndex={itemIndex + 1}
+                        placeholderLabel={menu.visualSlotLabel}
+                        placeholderHint={menu.visualSlotHint}
+                        {...item}
+                      />
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         ) : (
           <div className="menu-empty">

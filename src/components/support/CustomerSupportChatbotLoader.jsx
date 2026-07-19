@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import "./customer-support-chatbot-launcher.css";
+import { getCustomerSupportAiAvailability } from "../../utils/customerSupportChatbotAi.js";
 
 const KAPI_AVATAR_SRC = "/images/optimized/kapi-avatar-96.webp";
 const LazyCustomerSupportChatbot = lazy(() =>
@@ -13,21 +14,27 @@ const LAUNCHER_COPY = {
     label: "Kapi hỗ trợ",
     openLabel: "Mở Kapi hỗ trợ khách hàng",
     loadingLabel: "Đang mở Kapi hỗ trợ",
+    presenceLabel: "Kapi đang online",
+    busyLabel: "Kapi đang bận",
   },
   en: {
     label: "Chat with Kapi",
     openLabel: "Open Kapi customer support chat",
     loadingLabel: "Opening Kapi customer support",
+    presenceLabel: "Kapi is online",
+    busyLabel: "Kapi is busy",
   },
 };
 
 function ChatbotLauncher({ hidden, language, loading = false, onOpen }) {
   const copy = LAUNCHER_COPY[language] ?? LAUNCHER_COPY.vi;
+  const availability = getCustomerSupportAiAvailability();
 
   return (
     <aside
       className={`support-chatbot${hidden ? " is-hidden" : ""}`}
       aria-label={copy.label}
+      data-availability={availability}
     >
       <button
         type="button"
@@ -37,6 +44,9 @@ function ChatbotLauncher({ hidden, language, loading = false, onOpen }) {
         aria-label={loading ? copy.loadingLabel : copy.openLabel}
         disabled={loading}
       >
+        <span className="sr-only" role="status">
+          {availability === "busy" ? copy.busyLabel : copy.presenceLabel}
+        </span>
         <span
           className="support-chatbot-avatar support-chatbot-avatar-toggle"
           aria-hidden="true"

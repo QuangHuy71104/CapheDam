@@ -280,7 +280,47 @@
 }
 
 @media (max-width: 640px) {
+  .activities-overview-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .activities-highlight {
+    gap: 5px;
+    padding: 14px 10px;
+    border-radius: 18px;
+  }
+
+  .activities-highlight strong {
+    font-size: 1.3rem;
+  }
+
+  .activities-highlight span {
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+
+  .activities-grid {
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 12px;
+    margin-inline: -20px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: inline mandatory;
+    scrollbar-width: none;
+  }
+
+  .activities-grid::-webkit-scrollbar {
+    display: none;
+  }
+
   .activity-card {
-    padding: 22px;
+    padding: 20px;
+    scroll-snap-align: start;
   }
 }

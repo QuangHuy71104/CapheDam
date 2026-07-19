@@ -1,5 +1,6 @@
 import { ReviewCard } from "../components/common/ReviewCard.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import { ScrollHint } from "../components/common/ScrollHint.jsx";
 
 export function ReviewsPage({ content }) {
   const { reviews } = content;
@@ -23,7 +24,8 @@ export function ReviewsPage({ content }) {
           </ul>
         </div>
 
-        <div className="review-grid">
+        <ScrollHint />
+        <div className="review-grid" aria-label={reviews.title} tabIndex="0">
           {reviews.items.map((testimonial, index) => (
             <ReviewCard
               key={`${testimonial.author}-${testimonial.role}`}

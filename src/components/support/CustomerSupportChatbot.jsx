@@ -8,7 +8,10 @@ import {
 } from "../../utils/customerSupportChatbot.js";
 import { getRouteHref } from "../../utils/navigation.js";
 import {
+  getCustomerSupportAiAvailability,
   isCustomerSupportAiConfigured,
+  isCustomerSupportAiBusyError,
+  markCustomerSupportAiBusy,
   resetCustomerSupportAiSession,
   requestCustomerSupportAiReply,
 } from "../../utils/customerSupportChatbotAi.js";
@@ -317,6 +320,7 @@ export function CustomerSupportChatbot({
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isAssistantAvatarBroken, setIsAssistantAvatarBroken] = useState(false);
+  const [aiAvailability, setAiAvailability] = useState(getCustomerSupportAiAvailability);
   const [messages, setMessages] = useState(() => [
     {
       id: "support-chat-message-1",
@@ -520,6 +524,10 @@ export function CustomerSupportChatbot({
         }
 
         console.warn("Customer support AI request failed.", error);
+        if (isCustomerSupportAiBusyError(error)) {
+          markCustomerSupportAiBusy();
+          setAiAvailability("busy");
+        }
         appendReply(requestId, createLocalFallbackReply(localFallbackRequest));
       } finally {
         if (aiAbortRef.current === controller) {
@@ -630,6 +638,7 @@ export function CustomerSupportChatbot({
     <aside
       className={`support-chatbot${isOpen ? " is-open" : ""}${hidden ? " is-hidden" : ""}`}
       aria-label={copy.title}
+      data-availability={aiAvailability}
     >
       {isOpen ? (
         <section
@@ -650,6 +659,12 @@ export function CustomerSupportChatbot({
                     <span className="support-chatbot-kicker">{copy.badge}</span>
                   ) : null}
                   <h2>{copy.title}</h2>
+                  <span className="support-chatbot-presence" role="status">
+                    <span className="support-chatbot-presence-dot" aria-hidden="true" />
+                    {aiAvailability === "busy"
+                      ? language === "vi" ? "Đang bận" : "Busy now"
+                      : language === "vi" ? "Đang online" : "Online now"}
+                  </span>
                 </div>
               </div>
               {copy.subtitle ? <p>{copy.subtitle}</p> : null}
@@ -679,7 +694,13 @@ export function CustomerSupportChatbot({
           </header>
 
           {!storeStatus.isOpen && copy.note ? (
-            <p className="support-chatbot-note">{copy.note}</p>
+            <aside className="support-chatbot-note" role="note">
+              <span className="support-chatbot-note-icon" aria-hidden="true">i</span>
+              <span className="support-chatbot-note-copy">
+                <strong>{language === "vi" ? "Lưu ý tự động" : "Automated notice"}</strong>
+                <span>{copy.note}</span>
+              </span>
+            </aside>
           ) : null}
 
           <div className="support-chatbot-messages" ref={messagesRef} role="log" aria-live="polite">
@@ -751,6 +772,11 @@ export function CustomerSupportChatbot({
         aria-expanded={isOpen}
         aria-label={isOpen ? copy.closeLabel : copy.openLabel}
       >
+        <span className="sr-only" role="status">
+          {aiAvailability === "busy"
+            ? language === "vi" ? "Kapi đang bận" : "Kapi is busy"
+            : language === "vi" ? "Kapi đang online" : "Kapi is online"}
+        </span>
         {renderAssistantAvatar("support-chatbot-avatar-toggle")}
         <span className="support-chatbot-toggle-copy">
           <strong>{copy.toggleLabel}</strong>

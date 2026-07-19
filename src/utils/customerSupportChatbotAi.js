@@ -24,9 +24,47 @@ const MAX_PAGE_ITEMS = 30;
 const MAX_CONTEXT_LENGTH = 40000;
 const MAX_REPLY_LENGTH = 1200;
 const AI_RETRYABLE_STATUS_CODES = new Set([408, 409, 425, 429, 500, 502, 503, 504]);
+const AI_AVAILABILITY_STORAGE_KEY = "caphedam:kapi-availability";
 
 function trimText(value) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+export function getCustomerSupportAiAvailability() {
+  if (typeof window === "undefined") {
+    return "online";
+  }
+
+  try {
+    const cached = JSON.parse(window.localStorage.getItem(AI_AVAILABILITY_STORAGE_KEY) || "null");
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date());
+
+    return cached?.status === "busy" && cached?.date === today ? "busy" : "online";
+  } catch {
+    return "online";
+  }
+}
+
+export function markCustomerSupportAiBusy() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(new Date());
+
+  window.localStorage.setItem(
+    AI_AVAILABILITY_STORAGE_KEY,
+    JSON.stringify({ status: "busy", date })
+  );
+}
+
+export function isCustomerSupportAiBusyError(error) {
+  return error?.code === "ai_quota_exhausted" ||
+    String(error?.message ?? "").includes("ai_quota_exhausted");
 }
 
 function normalizeComparisonText(value) {
@@ -635,9 +673,15 @@ export async function requestCustomerSupportAiReply({
         trimText(errorPayload?.error) ||
         trimText(errorPayload?.details) ||
         trimText(errorBody);
-      throw new Error(
-        `ai_request_failed_${response.status}_${trimText(errorText).slice(0, 160)}`
+      const errorCode =
+        response.status === 429 || errorText === "ai_quota_exhausted"
+          ? "ai_quota_exhausted"
+          : "ai_request_failed";
+      const requestError = new Error(
+        `${errorCode}_${response.status}_${trimText(errorText).slice(0, 160)}`
       );
+      requestError.code = errorCode;
+      throw requestError;
     }
 
     const payload = await response.json().catch(() => null);

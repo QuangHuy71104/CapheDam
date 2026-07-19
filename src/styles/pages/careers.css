@@ -10,15 +10,44 @@
   display: grid;
 }
 
+.careers-section {
+  position: relative;
+}
+
 .careers-stage {
   position: relative;
   overflow: visible;
-  padding-top: clamp(32px, 4vw, 54px);
   gap: 36px;
 }
 
-.careers-stage > .reviews-lamp-rail {
+.careers-stage::before {
   display: none;
+}
+
+.careers-section > .reviews-lamp-rail {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  display: block;
+  width: min(900px, calc(100% - 96px));
+  height: 220px;
+  margin: 0 auto 36px;
+  transform: none;
+  z-index: 2;
+}
+
+.fade-in .careers-section > .reviews-lamp-rail.reveal-decor {
+  transform: translateY(26px);
+}
+
+.fade-in.show .careers-section > .reviews-lamp-rail.reveal-decor {
+  transform: translateY(0);
+}
+
+.careers-stage > * {
+  position: relative;
+  z-index: 1;
 }
 
 .careers-overview {
@@ -301,8 +330,9 @@
 }
 
 @media (max-width: 1180px) {
-  .careers-stage {
-    padding-top: 32px;
+  .careers-section > .reviews-lamp-rail {
+    height: 186px;
+    margin-bottom: 18px;
   }
 
   .careers-overview .section-heading-body {
@@ -332,17 +362,57 @@
   .careers-spotlight,
   .career-card,
   .hiring-branches {
-    padding: 22px;
+    padding: 18px;
   }
 
   .career-grid {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 12px;
+    margin-inline: -20px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: inline mandatory;
+    scrollbar-width: none;
+  }
+
+  .career-grid::-webkit-scrollbar,
+  .hiring-branches-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .career-card {
+    scroll-snap-align: start;
+  }
+
+  .hiring-branches-list {
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 12px;
+    margin-inline: -2px;
+    padding: 2px 2px 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+    scrollbar-width: none;
+  }
+
+  .hiring-branch-item {
+    scroll-snap-align: start;
   }
 }
 
 @media (max-width: 760px) {
-  .careers-stage {
-    padding-top: 22px;
+  .careers-section > .reviews-lamp-rail {
+    width: calc(100% - 32px);
+    height: 144px;
+    margin-bottom: 22px;
   }
 }
 

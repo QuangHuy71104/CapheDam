@@ -25,6 +25,151 @@
   overflow: visible;
 }
 
+.menu-section {
+  position: relative;
+}
+
+.menu-section > .menu-display-shelves {
+  position: relative;
+  top: auto;
+  left: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 290px));
+  align-items: end;
+  justify-content: space-between;
+  width: calc(100% - 8px);
+  height: 174px;
+  margin: 0 auto 24px;
+  transform: none;
+  filter: drop-shadow(0 18px 20px rgba(48, 27, 14, 0.18));
+  z-index: 2;
+}
+
+.fade-in .menu-section > .menu-display-shelves.reveal-decor {
+  transform: translateY(26px);
+}
+
+.fade-in.show .menu-section > .menu-display-shelves.reveal-decor {
+  transform: translateY(0);
+}
+
+.menu-display-shelves .cafe-shelf {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  height: 166px;
+}
+
+.menu-display-shelves .cafe-shelf-bottles {
+  justify-self: start;
+}
+
+.menu-display-shelves .cafe-shelf-coffee {
+  justify-self: end;
+}
+
+.menu-display-shelves .cafe-shelf-items {
+  inset: 0 24px 16px;
+  gap: 16px;
+}
+
+.menu-display-shelves .cafe-bottle {
+  transform: scale(1.22);
+  transform-origin: bottom center;
+}
+
+.menu-display-shelves .cafe-bottle-amber .cafe-bottle-neck {
+  height: 28px;
+}
+
+.menu-display-shelves .cafe-coffee-bags {
+  gap: 16px;
+}
+
+.menu-display-shelves .cafe-coffee-bag {
+  --coffee-label-inline: 14%;
+  --coffee-label-top: 31%;
+  --coffee-label-bottom: 12%;
+  --coffee-bean-width: 25%;
+  overflow: hidden;
+  border-color: rgba(8, 7, 6, 0.84);
+  border-radius: 7px 7px 10px 10px;
+  background:
+    linear-gradient(104deg, rgba(255, 255, 255, 0.16), transparent 18% 72%, rgba(0, 0, 0, 0.36)),
+    repeating-linear-gradient(90deg, transparent 0 12px, rgba(255, 255, 255, 0.025) 12px 14px),
+    linear-gradient(180deg, #292725, #121110 56%, #211f1c);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 8px 0 12px rgba(255, 255, 255, 0.04),
+    inset -9px 0 12px rgba(0, 0, 0, 0.28),
+    inset 0 -16px 18px rgba(255, 255, 255, 0.045),
+    0 10px 13px rgba(38, 21, 11, 0.26);
+  clip-path: polygon(11% 0, 89% 0, 95% 8%, 100% 100%, 0 100%, 5% 8%);
+}
+
+.menu-display-shelves .cafe-coffee-bag::before {
+  content: "";
+  position: absolute;
+  top: var(--coffee-label-top);
+  left: var(--coffee-label-inline);
+  right: var(--coffee-label-inline);
+  bottom: var(--coffee-label-bottom);
+  border: 1px solid rgba(94, 55, 24, 0.34);
+  border-radius: 5px;
+  background:
+    radial-gradient(circle at 50% 62%, rgba(255, 239, 197, 0.5) 0 16%, transparent 17%),
+    linear-gradient(180deg, #d39b37, #e6bd65 48%, #c98526);
+  box-shadow: inset 0 1px 0 rgba(255, 247, 215, 0.58);
+}
+
+.menu-display-shelves .cafe-coffee-bag::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 5px;
+  right: 5px;
+  height: 5px;
+  border-top: 2px solid rgba(0, 0, 0, 0.75);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.menu-display-shelves .cafe-coffee-bag-large {
+  width: 88px;
+  height: 132px;
+}
+
+.menu-display-shelves .cafe-coffee-bag-small {
+  width: 70px;
+  height: 106px;
+}
+
+.menu-display-shelves .cafe-coffee-seal {
+  top: 9px;
+  left: 6px;
+  right: 6px;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.menu-display-shelves .cafe-coffee-bean {
+  top: 62%;
+  z-index: 2;
+  width: var(--coffee-bean-width);
+  height: auto;
+  aspect-ratio: 0.78;
+  background: linear-gradient(145deg, #724322, #321b0e 66%, #170b05);
+}
+
+.menu-display-shelves .cafe-coffee-bean::after {
+  inset: 12% 40%;
+}
+
+.menu-stage::before {
+  display: none;
+}
+
 .menu-guidance {
   margin-bottom: 34px;
 }
@@ -738,12 +883,28 @@
   align-items: stretch;
 }
 
-.menu-grid > :first-child {
+.menu-group,
+.menu-group-items {
+  display: contents;
+}
+
+.menu-group-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.menu-group:first-child .menu-card:first-child {
   grid-column: span 2;
   background: linear-gradient(180deg, rgba(255, 248, 238, 0.98), rgba(235, 219, 199, 0.92));
 }
 
-.menu-grid.is-filtered > :first-child {
+.menu-grid.is-filtered .menu-group:first-child .menu-card:first-child {
   grid-column: auto;
   background: linear-gradient(180deg, rgba(255, 251, 246, 0.96), rgba(244, 235, 223, 0.88));
 }
@@ -768,11 +929,11 @@
     linear-gradient(135deg, rgba(107, 62, 36, 0.16) 0%, rgba(205, 156, 106, 0.22) 100%);
 }
 
-.menu-grid > :first-child .menu-media {
+.menu-group:first-child .menu-card:first-child .menu-media {
   aspect-ratio: 3 / 2;
 }
 
-.menu-grid.is-filtered > :first-child .menu-media {
+.menu-grid.is-filtered .menu-group:first-child .menu-card:first-child .menu-media {
   aspect-ratio: 4 / 5;
 }
 
@@ -1033,8 +1194,81 @@
 }
 
 @media (max-width: 640px) {
+  .menu-section > .menu-display-shelves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    height: 122px;
+    margin: 0 auto 18px;
+  }
+
+  .menu-display-shelves .cafe-shelf {
+    height: 116px;
+  }
+
+  .menu-display-shelves .cafe-shelf-items {
+    inset: 0 7px 14px;
+    gap: 5px;
+  }
+
+  .menu-display-shelves .cafe-bottle {
+    transform: scale(0.76);
+  }
+
+  .menu-display-shelves .cafe-coffee-bags {
+    gap: 7px;
+  }
+
+  .menu-display-shelves .cafe-coffee-bag-large {
+    width: 58px;
+    height: 88px;
+  }
+
+  .menu-display-shelves .cafe-coffee-bag-small {
+    width: 46px;
+    height: 70px;
+  }
+
+  .menu-display-shelves .cafe-shelf-board::before {
+    left: 14px;
+  }
+
+  .menu-display-shelves .cafe-shelf-board::after {
+    right: 14px;
+  }
+
+  .menu-stage {
+    padding-inline: 20px;
+  }
+
+  .menu-filter-list {
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding: 2px 20px 8px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  .menu-filter-strip {
+    gap: 8px;
+  }
+
+  .menu-filter-strip .mobile-scroll-hint {
+    margin-bottom: 0;
+  }
+
+  .menu-filter-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .menu-filter-chip {
+    flex: 0 0 auto;
+    min-height: 46px;
+  }
+
   .menu-legendary-greeting {
-    margin-bottom: 26px;
+    margin-bottom: 18px;
     padding: 16px 18px;
     border-right-width: 5px;
     border-left-width: 5px;
@@ -1046,24 +1280,157 @@
   }
 
   .menu-guidance-row {
-    grid-template-columns: 1fr;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    gap: 12px;
   }
 
   .menu-stage .menu-floating-showcase {
-    min-height: 190px;
+    display: flex;
   }
 
   .menu-pos-float {
-    width: min(44vw, 156px);
+    width: 96px;
+    filter: drop-shadow(0 10px 16px rgba(12, 18, 26, 0.24));
   }
 
   .menu-grid {
+    display: grid;
     grid-template-columns: 1fr;
+    gap: 20px;
   }
 
-  .menu-grid > :first-child,
-  .menu-grid.is-filtered > :first-child {
+  .menu-group {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .menu-group-heading {
+    position: static;
+    display: flex;
+    width: auto;
+    height: auto;
+    margin: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    overflow: visible;
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.14);
+    clip: auto;
+    white-space: normal;
+  }
+
+  .menu-group-heading h3 {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    line-height: 1;
+  }
+
+  .menu-group-heading span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: rgba(var(--accent-rgb), 0.09);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .menu-group-items {
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    gap: 12px;
+    margin-inline: -20px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: inline mandatory;
+    scrollbar-width: none;
+  }
+
+  .menu-group-items::-webkit-scrollbar {
+    display: none;
+  }
+
+  .menu-body {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .menu-media,
+  .menu-group:first-child .menu-card:first-child .menu-media,
+  .menu-grid.is-filtered .menu-group:first-child .menu-card:first-child .menu-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .menu-card {
+    border-radius: 18px;
+    scroll-snap-align: start;
+  }
+
+  .menu-media-surface img {
+    padding: 8px;
+    filter: drop-shadow(0 8px 12px rgba(64, 34, 18, 0.14));
+  }
+
+  .menu-media-top {
+    inset: 8px 8px auto;
+    gap: 6px;
+  }
+
+  .menu-card .menu-tag {
+    max-width: 100%;
+    padding: 6px 8px;
+    font-size: 0.56rem;
+    letter-spacing: 0.07em;
+  }
+
+  .menu-price {
+    min-height: 30px;
+    padding-inline: 9px;
+    font-size: 0.7rem;
+  }
+
+  .menu-top {
+    gap: 6px;
+  }
+
+  .menu-card h3 {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  .menu-desc {
+    display: block;
+    overflow: visible;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .menu-foot {
+    gap: 6px;
+    padding-top: 9px;
+  }
+
+  .menu-note {
+    display: block;
+    overflow: visible;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .menu-slot-hint {
+    display: none;
+  }
+
+  .menu-group:first-child .menu-card:first-child,
+  .menu-grid.is-filtered .menu-group:first-child .menu-card:first-child {
     grid-column: auto;
   }
 

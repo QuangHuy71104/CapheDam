@@ -1068,7 +1068,26 @@
 
 @media (max-width: 640px) {
   .support-grid {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 12px;
+    margin-inline: -20px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: inline mandatory;
+    scrollbar-width: none;
+  }
+
+  .support-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .support-card {
+    scroll-snap-align: start;
   }
 }
 

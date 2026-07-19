@@ -1,6 +1,7 @@
 import { NonLaLamp } from "../components/common/NonLaLamp.jsx";
 import { BranchContactActions } from "../components/common/BranchContactActions.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import { ScrollHint } from "../components/common/ScrollHint.jsx";
 import "../styles/pages/careers.css";
 
 export function CareersPage({ content, onGoToContact, onGoToProcess, storeStatus }) {
@@ -8,22 +9,22 @@ export function CareersPage({ content, onGoToContact, onGoToProcess, storeStatus
   const isStoreOpen = storeStatus?.isOpen ?? true;
 
   return (
-    <section className="section container fade-in" aria-labelledby="careers-title">
-      <div className="section-stage section-stage-large careers-stage">
-        <div
-          className="reviews-lamp-rail reveal-decor"
-          aria-hidden="true"
-          data-open={isStoreOpen ? "true" : "false"}
-          style={{ "--card-index": 1 }}
-        >
-          <span className="reviews-lamp-support reviews-lamp-support-left" />
-          <span className="reviews-lamp-support reviews-lamp-support-right" />
-          <span className="reviews-lamp-beam" />
-          <NonLaLamp className="reviews-lamp reviews-lamp-left" isOpen={isStoreOpen} />
-          <NonLaLamp className="reviews-lamp reviews-lamp-center" isOpen={isStoreOpen} />
-          <NonLaLamp className="reviews-lamp reviews-lamp-right" isOpen={isStoreOpen} />
-        </div>
+    <section className="section container fade-in careers-section" aria-labelledby="careers-title">
+      <div
+        className="reviews-lamp-rail reveal-decor"
+        aria-hidden="true"
+        data-open={isStoreOpen ? "true" : "false"}
+        style={{ "--card-index": 1 }}
+      >
+        <span className="reviews-lamp-support reviews-lamp-support-left" />
+        <span className="reviews-lamp-support reviews-lamp-support-right" />
+        <span className="reviews-lamp-beam" />
+        <NonLaLamp className="reviews-lamp reviews-lamp-left" isOpen={isStoreOpen} />
+        <NonLaLamp className="reviews-lamp reviews-lamp-center" isOpen={isStoreOpen} />
+        <NonLaLamp className="reviews-lamp reviews-lamp-right" isOpen={isStoreOpen} />
+      </div>
 
+      <div className="section-stage section-stage-large careers-stage">
         <div className="careers-overview">
           <SectionHeading
             kicker={careers.sectionKicker}
@@ -50,7 +51,8 @@ export function CareersPage({ content, onGoToContact, onGoToProcess, storeStatus
           </aside>
         </div>
 
-        <div className="career-grid">
+        <ScrollHint />
+        <div className="career-grid" aria-label={careers.title} tabIndex="0">
           {careers.positions.map((position, index) => (
             <article
               className="career-card reveal-card"
@@ -86,7 +88,8 @@ export function CareersPage({ content, onGoToContact, onGoToProcess, storeStatus
               <p>{careers.hiringBranchesDescription}</p>
             </div>
 
-            <ul className="hiring-branches-list">
+            <ScrollHint />
+            <ul className="hiring-branches-list" aria-label={careers.hiringBranchesTitle} tabIndex="0">
               {careers.hiringBranches.map((branch, index) => {
                 return (
                   <li

@@ -721,7 +721,7 @@ export default function App() {
             onGoToStore: () => navigateTo("store"),
             onGoToContact: () => navigateTo("contact"),
             onGoToProcess: () => navigateTo("intro", { sectionId: "intro-process" }),
-            showFloatingDecor: !isMobileViewport,
+            showFloatingDecor: true,
             storeStatus,
             storeContent,
             userLocation,

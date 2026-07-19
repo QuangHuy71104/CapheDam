@@ -735,6 +735,17 @@ Deno.serve(async (request: Request) => {
     );
   } catch (error) {
     console.error("customer-support-ai failed", error);
+    const errorText = error instanceof Error ? error.message.toLowerCase() : "";
+    const isQuotaExhausted =
+      errorText.includes("upstream_429") ||
+      errorText.includes("resource_exhausted") ||
+      errorText.includes("quota") ||
+      errorText.includes("rate limit");
+
+    if (isQuotaExhausted) {
+      return jsonResponse({ error: "ai_quota_exhausted" }, 429, origin);
+    }
+
     return jsonResponse({ error: "ai_request_failed" }, 503, origin);
   }
 });

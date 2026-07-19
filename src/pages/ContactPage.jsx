@@ -1,6 +1,7 @@
 import { startTransition, useEffect, useId, useMemo, useState } from "react";
 import { BranchContactActions } from "../components/common/BranchContactActions.jsx";
 import { CustomSelect } from "../components/common/CustomSelect.jsx";
+import { ScrollHint } from "../components/common/ScrollHint.jsx";
 import { createLocationDistanceSnapshot, rankBranchesByTravelDistance } from "../utils/location.js";
 import { createGoogleMapsLinks, getBranchMapQuery } from "../utils/maps.js";
 import "../styles/pages/contact.css";
@@ -385,7 +386,8 @@ export function ContactPage({
             <p>{contact.supportDescription}</p>
           </div>
 
-          <div className="support-grid">
+          <ScrollHint />
+          <div className="support-grid" aria-label={contact.supportTitle} tabIndex="0">
             {contact.supportItems.map((item, index) => (
               <article
                 className="support-card"

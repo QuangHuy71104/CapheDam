@@ -1,6 +1,8 @@
 import { ProcessItem } from "../components/common/ProcessItem.jsx";
 import { ReviewCard } from "../components/common/ReviewCard.jsx";
+import { ScrollHint } from "../components/common/ScrollHint.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import "../styles/pages/features.css";
 import "../styles/pages/intro.css";
 import "../styles/pages/process.css";
 import "../styles/pages/reviews.css";
@@ -176,7 +178,8 @@ export function IntroPage({
             </article>
           </div>
 
-          <div className="hero-trust-track" aria-label={content.navLabels.intro}>
+          <ScrollHint />
+          <div className="hero-trust-track" aria-label={content.navLabels.intro} tabIndex="0">
             {intro.trustList.map((item, index) => (
               <article
                 className="hero-trust-item"
@@ -336,7 +339,8 @@ export function IntroPage({
             </div>
           </div>
 
-          <div className="process-grid">
+          <ScrollHint />
+          <div className="process-grid" aria-label={process.title} tabIndex="0">
             {process.items.map((item, index) => (
               <ProcessItem
                 key={item.title}
@@ -381,7 +385,8 @@ export function IntroPage({
             </ul>
           </div>
 
-          <div className="review-grid">
+          <ScrollHint />
+          <div className="review-grid" aria-label={reviews.title} tabIndex="0">
             {reviews.items.map((testimonial, index) => (
               <ReviewCard
                 key={`${testimonial.author}-${testimonial.role}`}
@@ -402,7 +407,8 @@ export function IntroPage({
             id="service-title"
           />
 
-          <div className="service-track">
+          <ScrollHint />
+          <div className="service-track" aria-label={service.title} tabIndex="0">
             {service.items.map((item, index) => (
               <article
                 className="service-step"

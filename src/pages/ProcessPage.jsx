@@ -1,5 +1,6 @@
 import { ProcessItem } from "../components/common/ProcessItem.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import { ScrollHint } from "../components/common/ScrollHint.jsx";
 
 export function ProcessPage({ content }) {
   const { process } = content;
@@ -29,7 +30,8 @@ export function ProcessPage({ content }) {
           </div>
         </div>
 
-        <div className="process-grid">
+        <ScrollHint />
+        <div className="process-grid" aria-label={process.title} tabIndex="0">
           {process.items.map((item, index) => (
             <ProcessItem
               key={item.title}
