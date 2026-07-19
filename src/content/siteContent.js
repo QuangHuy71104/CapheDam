@@ -46,9 +46,20 @@ export const CONTENT = {
     },
     header: {
       availabilityLabel: "Mở cửa mỗi ngày",
-      availabilityHours: "5:30 - 17:00",
+      availabilityHours: "6:00 - 17:00",
       statusOpen: "Đang mở",
       statusClosed: "Đã đóng",
+    },
+    supportKnowledge: {
+      paymentPolicy:
+        "Quán tạm thời không nhận chuyển khoản, quý khách hỗ trợ đưa tiền mặt giúp quán.",
+      cornMilkPackaging: "Sữa bắp được bán theo chai.",
+      icedTeaPurchasePolicy:
+        "Trà đá chỉ được mua kèm khi khách mua ít nhất một ly nước bất kỳ hoặc một chai sữa bắp. Quán không bán riêng trà đá.",
+      icedTeaContainerPolicy:
+        "Quán thu 1k cho ly đựng trà đá, không tính tiền nước trà đá. Nếu khách mang theo bình để đựng trà đá thì quán không thu khoản 1k tiền ly.",
+      cornMilkCupPolicy:
+        "Khi mua một chai sữa bắp, nếu khách cần thêm ly để dùng thì cứ hỏi quán; quán không thu thêm tiền ly.",
     },
     navLabels: {
       intro: "Giới thiệu",
@@ -73,7 +84,7 @@ export const CONTENT = {
         "Luồng phục vụ gọn, phù hợp khách ghé nhanh buổi sáng, buổi trưa và cuối ngày.",
       ],
       badge: "Cà phê mang đi",
-      openHours: "Mở cửa mỗi ngày 5:30 - 17:00",
+      openHours: "Mở cửa mỗi ngày 6:00 - 17:00",
       imageAlt: "Đồ uống mang về tại Cà phê Đạm",
       serviceModelLabel: "Mô hình phục vụ",
       serviceModelTitle: "Gọi tại quầy, lấy nhanh, mang đi liền.",
@@ -83,7 +94,7 @@ export const CONTENT = {
     stats: [
       { value: "2-7 phút", label: "thời gian chuẩn bị mỗi đơn" },
       { value: "6 chi nhánh", label: "đã cập nhật địa chỉ thực tế" },
-      { value: "5:30-17:00", label: "phục vụ liên tục mỗi ngày" },
+      { value: "6:00-17:00", label: "phục vụ liên tục mỗi ngày" },
     ],
     about: {
       sectionKicker: "Giới thiệu",
@@ -241,13 +252,18 @@ export const CONTENT = {
     },
     menu: {
       sectionKicker: "Thực đơn nổi bật",
-      title: "Menu theo 2 size M/L tại quầy Cà phê Đạm.",
+      title: "Menu tại quầy Cà phê Đạm.",
       description:
-        "Giá dưới đây được cập nhật theo bảng menu quán, mỗi món đều hiển thị đủ 2 size M và L để chọn nhanh hơn.",
+        "Giá dưới đây được cập nhật theo bảng menu quán. Món có 2 size sẽ hiển thị M/L, món một size sẽ ghi một mức giá.",
+      legendaryGreeting: {
+        lead: "Hôm nay có",
+        highlight: "sữa bắp",
+        signature: "mẹ Gấu nấu!",
+      },
       visualSlotLabel: "Ảnh món",
       visualSlotHint: "",
       searchLabel: "Tìm món nhanh",
-      searchPlaceholder: "Tìm theo tên món, mô tả hoặc tag...",
+      searchPlaceholder: "Tìm theo tên món, mô tả hoặc tag…",
       filterLabel: "Phân loại theo nhóm món",
       allTagLabel: "Tất cả",
       tagOrder: ["Cà phê", "Trà", "Cam", "Khác"],
@@ -359,9 +375,9 @@ export const CONTENT = {
         {
           name: "Sữa bắp",
           tag: "Khác",
-          desc: "Sữa bắp thơm ngọt tự nhiên, vị mềm và dễ uống.",
-          price: "M 15k • L 19k",
-          note: "Êm vị, ngọt nhẹ",
+          desc: "Sữa bắp thơm vị bắp, ngọt nhẹ và dễ uống.",
+          price: "15k",
+          note: "Ngọt nhẹ, thơm bắp",
           image: null,
           imageAlt: "Sữa bắp",
         },
@@ -494,7 +510,7 @@ export const CONTENT = {
       ],
       optionTitle: "Ghi chú nhanh khi gọi món",
       options: [
-        "Giá đã tách theo size M/L trên từng món.",
+        "Món có 2 size sẽ ghi rõ M/L; món một size chỉ có một mức giá.",
         "Bạn có thể báo mức đường và đá ngay lúc gọi để quầy làm đúng khẩu vị.",
         "Quán có trà đá nhưng quán xin phép lấy 1k tiền ly ạ",
       ],
@@ -634,11 +650,11 @@ export const CONTENT = {
       sectionKicker: "Tuyển dụng",
       title: "Quán hiện chỉ tuyển nhân viên Part\u2011time và Full\u2011time.",
       description:
-        "Cà phê Đạm tuyển theo ca cố định trong khung 5:30 - 17:00, phù hợp với môi trường takeaway cần đúng giờ, gọn nhịp và phối hợp rõ ràng.",
+        "Cà phê Đạm tuyển theo ca cố định trong khung hoạt động 6:00 - 17:00, phù hợp với môi trường takeaway cần đúng giờ, gọn nhịp và phối hợp rõ ràng.",
       spotlightLabel: "Ca làm & mức lương",
       spotlightValue: "21k/giờ",
       spotlightText:
-        "Part-time sáng: 6:00 - 12:00, Part-time chiều: 12:00 - 17:00, Full-time: 5:30 - 17:00.",
+        "Part-time sáng: 6:00 - 12:00, Part-time chiều: 12:00 - 17:00, Full-time: 6:00 - 17:00.",
       positions: [
         {
           title: "Nhân viên Part-time",
@@ -655,7 +671,7 @@ export const CONTENT = {
           type: "Full-time",
           text: "Làm xuyên khung giờ hoạt động của quán, phối hợp cùng đội để giữ nhịp phục vụ ổn định từ đầu đến cuối ca.",
           bullets: [
-            "Ca Full-time: 5:30 - 17:00.",
+            "Ca Full-time: 6:00 - 17:00.",
             "Lương: 21k/giờ.",
             "Ưu tiên ứng viên đúng giờ và làm việc ổn định.",
           ],
@@ -672,7 +688,7 @@ export const CONTENT = {
       hiringBranches: [
         {
           name: "Chi nhánh Minh Khai 1",
-          area: "147A Nguyễn Thị Minh Khai, Phường Phạm Ngũ Lão, Bến Thành",
+          area: "147A Nguyễn Thị Minh Khai, Phường Bến Thành",
           contact: {
             name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
@@ -681,7 +697,7 @@ export const CONTENT = {
         },
         {
           name: "Chi nhánh Minh Khai 2",
-          area: "123 Nguyễn Thị Minh Khai, Phường Phạm Ngũ Lão, Bến Thành",
+          area: "123 Nguyễn Thị Minh Khai, Phường Bến Thành",
           contact: {
             name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
@@ -690,7 +706,7 @@ export const CONTENT = {
         },
         {
           name: "Chi nhánh Nam Kỳ Khởi Nghĩa",
-          area: "151C Nam Kỳ Khởi Nghĩa, Phường 6, Xuân Hòa",
+          area: "151C Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa",
           contact: {
             name: "anh Đạm",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
@@ -699,7 +715,7 @@ export const CONTENT = {
         },
         {
           name: "Chi nhánh Điện Biên Phủ",
-          area: "435 Điện Biên Phủ, Phường 3, Bàn Cờ",
+          area: "435 Điện Biên Phủ, Phường Bàn Cờ",
           contact: {
             name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
@@ -708,7 +724,7 @@ export const CONTENT = {
         },
         {
           name: "Chi nhánh Phạm Đình Hổ",
-          area: "49 Phạm Đình Hổ, Phường 2, Bình Tây",
+          area: "49 Phạm Đình Hổ, Phường Bình Tây",
           contact: {
             name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
@@ -717,7 +733,7 @@ export const CONTENT = {
         },
         {
           name: "Chi nhánh Tùng Thiện Vương",
-          area: "415 Tùng Thiện Vương, Phường Xóm Củi, Phú Định",
+          area: "415 Tùng Thiện Vương, Phường Phú Định",
           contact: {
             name: "chị Linh",
             instruction: "Nhắn tin qua Zalo hoặc gọi qua số điện thoại",
@@ -745,7 +761,7 @@ export const CONTENT = {
         "Càng ghi rõ nội dung và chi nhánh liên quan, quán càng dễ kiểm tra và phản hồi đúng việc hơn.",
       quickFacts: [
         { label: "Phù hợp cho", value: "Hỏi cửa hàng • Góp ý • Hợp tác" },
-        { label: "Khung giờ quán", value: "5:30 - 17:00 mỗi ngày" },
+        { label: "Khung giờ quán", value: "6:00 - 17:00 mỗi ngày" },
         { label: "Ưu tiên", value: "Lời nhắn rõ nội dung sẽ dễ xử lý hơn" },
       ],
       supportItems: [
@@ -782,9 +798,9 @@ export const CONTENT = {
       branchLabel: "Chi nhánh liên quan",
       branchPlaceholder: "Chọn chi nhánh liên quan (không bắt buộc)",
       messageLabel: "Lời nhắn",
-      messagePlaceholder: "Mô tả ngắn gọn điều bạn cần quán hỗ trợ...",
+      messagePlaceholder: "Mô tả ngắn gọn điều bạn cần quán hỗ trợ…",
       submitLabel: "Gửi thông tin",
-      submittingLabel: "Đang gửi...",
+      submittingLabel: "Đang gửi…",
       resetLabel: "Làm lại",
       successMessage:
         "Cà phê Đạm đã nhận được thông tin của bạn. Nếu cần thêm, quán sẽ liên hệ lại với bạn sớm.",
@@ -811,10 +827,10 @@ export const CONTENT = {
     footer: {
       text: "Cà phê Đạm phục vụ mang đi mỗi ngày với nhịp ra món nhanh, hương vị ổn định và đóng gói chắc tay để bạn luôn nhận ly đúng chuẩn.",
       hoursLabel: "Giờ mở cửa",
-      hoursValue: "5:30 - 17:00",
+      hoursValue: "6:00 - 17:00",
       ribbonItems: [
         "Pha nhanh 2-7 phút",
-        "Mở cửa 5:30 - 17:00",
+        "Mở cửa 6:00 - 17:00",
         "Menu đầy đủ size M/L",
         "Đóng nắp chắc tay",
         "Giữ vị ổn định mỗi ly",
@@ -892,9 +908,20 @@ export const CONTENT = {
     },
     header: {
       availabilityLabel: "Open daily",
-      availabilityHours: "5:30 - 17:00",
+      availabilityHours: "6:00 - 17:00",
       statusOpen: "Open now",
       statusClosed: "Closed now",
+    },
+    supportKnowledge: {
+      paymentPolicy:
+        "The shop is temporarily unable to accept bank transfers. Please pay in cash.",
+      cornMilkPackaging: "Corn milk is sold by the bottle.",
+      icedTeaPurchasePolicy:
+        "Iced tea is only available as an add-on when the customer buys any cup of another drink or a bottle of corn milk. The shop does not sell iced tea on its own.",
+      icedTeaContainerPolicy:
+        "The shop charges 1k for the disposable cup, not for the iced tea itself. Customers who bring their own container for iced tea are not charged the 1k cup fee.",
+      cornMilkCupPolicy:
+        "Customers buying a bottle of corn milk may ask the shop for an extra cup to use with it. There is no additional charge for that cup.",
     },
     navLabels: {
       intro: "About",
@@ -919,7 +946,7 @@ export const CONTENT = {
         "The service flow is intentionally compact for busy morning, lunch, and end-of-day traffic.",
       ],
       badge: "Takeaway Coffee",
-      openHours: "Open daily 5:30 - 17:00",
+      openHours: "Open daily 6:00 - 17:00",
       imageAlt: "Takeaway drinks at Dam Coffee",
       serviceModelLabel: "Service model",
       serviceModelTitle: "Order at the counter, pick up fast, and move on.",
@@ -929,7 +956,7 @@ export const CONTENT = {
     stats: [
       { value: "2-7 mins", label: "average prep time per order" },
       { value: "6 branches", label: "updated with real addresses" },
-      { value: "5:30-17:00", label: "serving continuously every day" },
+      { value: "6:00-17:00", label: "serving continuously every day" },
     ],
     about: {
       sectionKicker: "About",
@@ -1087,13 +1114,18 @@ export const CONTENT = {
     },
     menu: {
       sectionKicker: "Featured menu",
-      title: "Menu with M/L sizes at the counter Dam Coffee.",
+      title: "Counter menu at Dam Coffee.",
       description:
-        "Prices are updated from the current menu board, with both M and L sizes shown for each drink.",
+        "Prices are updated from the current menu board. Items with two sizes show M/L, while one-size items show one price.",
+      legendaryGreeting: {
+        lead: "Today there is",
+        highlight: "corn milk",
+        signature: "made by Mama Bear!",
+      },
       visualSlotLabel: "Drink visual",
       visualSlotHint: "",
       searchLabel: "Find drinks faster",
-      searchPlaceholder: "Search by drink name, description, or tag...",
+      searchPlaceholder: "Search by drink name, description, or tag…",
       filterLabel: "Browse by drink category",
       allTagLabel: "All",
       tagOrder: ["Coffee", "Tea", "Orange", "Others"],
@@ -1205,9 +1237,9 @@ export const CONTENT = {
         {
           name: "Corn Milk",
           tag: "Others",
-          desc: "Sweet corn milk with a smooth and mellow profile.",
-          price: "M 15k • L 19k",
-          note: "Soft and sweet",
+          desc: "Corn milk with a clear corn aroma, light sweetness, and an easy-drinking taste.",
+          price: "15k",
+          note: "Lightly sweet corn aroma",
           image: null,
           imageAlt: "Corn Milk",
         },
@@ -1340,9 +1372,9 @@ export const CONTENT = {
       ],
       optionTitle: "Quick order notes",
       options: [
-        "Prices are listed by M/L size on each drink card.",
+        "Items with two sizes show M/L clearly; one-size items show one price.",
         "Sweetness and ice can be adjusted when ordering.",
-        "Some special drinks may sell out earlier during peak hours.",
+        "Iced tea is available, with a 1k cup charge.",
       ],
       deliveryNotice: {
         kicker: "Nearby delivery support",
@@ -1480,11 +1512,11 @@ export const CONTENT = {
       sectionKicker: "Careers",
       title: "We are currently hiring Part\u2011time and Full\u2011time staff only.",
       description:
-        "Dam Coffee recruits fixed shifts within our 5:30 - 17:00 operating window for a takeaway workflow that values punctuality and clear coordination.",
+        "Dam Coffee recruits fixed shifts within our 6:00 - 17:00 operating window for a takeaway workflow that values punctuality and clear coordination.",
       spotlightLabel: "Shifts & pay rate",
       spotlightValue: "21,000 VND/hour",
       spotlightText:
-        "Part-time morning: 6:00 - 12:00, Part-time afternoon: 12:00 - 17:00, Full-time: 5:30 - 17:00.",
+        "Part-time morning: 6:00 - 12:00, Part-time afternoon: 12:00 - 17:00, Full-time: 6:00 - 17:00.",
       positions: [
         {
           title: "Part-time staff",
@@ -1501,7 +1533,7 @@ export const CONTENT = {
           type: "Full-time",
           text: "Work through the full operating window and coordinate with the team to maintain a stable service pace from opening to closing.",
           bullets: [
-            "Full-time shift: 5:30 - 17:00.",
+            "Full-time shift: 6:00 - 17:00.",
             "Pay rate: 21,000 VND/hour.",
             "Punctual and consistent attendance are prioritized.",
           ],
@@ -1518,7 +1550,7 @@ export const CONTENT = {
       hiringBranches: [
         {
           name: "Minh Khai 1 Branch",
-          area: "147A Nguyen Thi Minh Khai, Pham Ngu Lao Ward, Ben Thanh",
+          area: "147A Nguyen Thi Minh Khai, Ben Thanh Ward",
           contact: {
             name: "Ms. Linh",
             instruction: "Message on Zalo or call this phone number",
@@ -1527,7 +1559,7 @@ export const CONTENT = {
         },
         {
           name: "Minh Khai 2 Branch",
-          area: "123 Nguyen Thi Minh Khai, Pham Ngu Lao Ward, Ben Thanh",
+          area: "123 Nguyen Thi Minh Khai, Ben Thanh Ward",
           contact: {
             name: "Ms. Linh",
             instruction: "Message on Zalo or call this phone number",
@@ -1536,7 +1568,7 @@ export const CONTENT = {
         },
         {
           name: "Nam Ky Khoi Nghia Branch",
-          area: "151C Nam Ky Khoi Nghia, Ward 6, Xuan Hoa",
+          area: "151C Nam Ky Khoi Nghia, Xuan Hoa Ward",
           contact: {
             name: "Mr. Dam",
             instruction: "Message on Zalo or call this phone number",
@@ -1545,7 +1577,7 @@ export const CONTENT = {
         },
         {
           name: "Dien Bien Phu Branch",
-          area: "435 Dien Bien Phu, Ward 3, Ban Co",
+          area: "435 Dien Bien Phu, Ban Co Ward",
           contact: {
             name: "Ms. Linh",
             instruction: "Message on Zalo or call this phone number",
@@ -1554,7 +1586,7 @@ export const CONTENT = {
         },
         {
           name: "Pham Dinh Ho Branch",
-          area: "49 Pham Dinh Ho, Ward 2, Binh Tay",
+          area: "49 Pham Dinh Ho, Binh Tay Ward",
           contact: {
             name: "Ms. Linh",
             instruction: "Message on Zalo or call this phone number",
@@ -1563,7 +1595,7 @@ export const CONTENT = {
         },
         {
           name: "Tung Thien Vuong Branch",
-          area: "415 Tung Thien Vuong, Xom Cui Ward, Phu Dinh",
+          area: "415 Tung Thien Vuong, Phu Dinh Ward",
           contact: {
             name: "Ms. Linh",
             instruction: "Message on Zalo or call this phone number",
@@ -1591,7 +1623,7 @@ export const CONTENT = {
         "The clearer your message and the related branch, the easier it is for the team to review the right issue quickly.",
       quickFacts: [
         { label: "Best for", value: "Store questions • Feedback • Partnerships" },
-        { label: "Store hours", value: "5:30 - 17:00 daily" },
+        { label: "Store hours", value: "6:00 - 17:00 daily" },
         { label: "Priority", value: "Clear messages are easier to process fast" },
       ],
       supportItems: [
@@ -1628,9 +1660,9 @@ export const CONTENT = {
       branchLabel: "Related branch",
       branchPlaceholder: "Choose the related branch (optional)",
       messageLabel: "Message",
-      messagePlaceholder: "Describe briefly what you need help with...",
+      messagePlaceholder: "Describe briefly what you need help with…",
       submitLabel: "Submit",
-      submittingLabel: "Sending...",
+      submittingLabel: "Sending…",
       resetLabel: "Reset",
       successMessage:
         "Dam Coffee has received your message. The team will contact you soon if any follow-up is needed.",
@@ -1657,10 +1689,10 @@ export const CONTENT = {
     footer: {
       text: "Dam Coffee serves takeaway drinks daily with fast prep, stable taste, and secure packaging so every cup is ready to go.",
       hoursLabel: "Opening hours",
-      hoursValue: "5:30 - 17:00",
+      hoursValue: "6:00 - 17:00",
       ribbonItems: [
         "Fast prep in 2-7 minutes",
-        "Open daily 5:30 - 17:00",
+        "Open daily 6:00 - 17:00",
         "Menu with clear M/L sizes",
         "Secure cup sealing",
         "Consistent flavor every cup",
@@ -1708,4 +1740,52 @@ export const CONTENT = {
     },
   },
 };
+
+const GENERATED_MENU_ASSETS = [
+  { m: "/images/menu/generated/ca_phe_da-m-12oz.png", l: "/images/menu/generated/ca_phe_da-l-16oz.png" },
+  { m: "/images/menu/generated/ca_phe_sua-m-12oz.png", l: "/images/menu/generated/ca_phe_sua-l-16oz.png" },
+  { m: "/images/menu/generated/ca_phe_sua_tuoi-m-12oz.png", l: "/images/menu/generated/ca_phe_sua_tuoi-l-16oz.png" },
+  { m: "/images/menu/generated/sua_tuoi_ca_phe-m-12oz.png", l: "/images/menu/generated/sua_tuoi_ca_phe-l-16oz.png" },
+  { m: "/images/menu/generated/bac_xiu-m-12oz.png", l: "/images/menu/generated/bac_xiu-l-16oz.png" },
+  { m: "/images/menu/generated/ca_phe_baileys-m-12oz.png", l: "/images/menu/generated/ca_phe_baileys-l-16oz.png" },
+  { m: "/images/menu/generated/ca_phe_midori-m-12oz.png", l: "/images/menu/generated/ca_phe_midori-l-16oz.png" },
+  { m: "/images/menu/generated/ca_phe_tiramisu-m-12oz.png", l: "/images/menu/generated/ca_phe_tiramisu-l-16oz.png" },
+  { m: "/images/menu/generated/tac_xi_muoi-m-12oz.png", l: "/images/menu/generated/tac_xi_muoi-l-16oz.png" },
+  { m: "/images/menu/generated/chanh_day-m-12oz.png", l: "/images/menu/generated/chanh_day-l-16oz.png" },
+  { m: "/images/menu/generated/cacao_sua_ca_phe-m-12oz.png", l: "/images/menu/generated/cacao_sua_ca_phe-l-16oz.png" },
+  { single: "/images/menu/generated/sua_bap-chai.png" },
+  { m: "/images/menu/generated/yakult-m-12oz.png", l: "/images/menu/generated/yakult-l-16oz.png" },
+  { single: "/images/menu/generated/tra_da.png" },
+  { single: "/images/menu/generated/ca_phe_goi-250g.png" },
+  { single: "/images/menu/generated/ca_phe_goi-500g.png" },
+  { m: "/images/menu/generated/lipton_tac-m-12oz.png", l: "/images/menu/generated/lipton_tac-l-16oz.png" },
+  { m: "/images/menu/generated/lipton_sua-m-12oz.png", l: "/images/menu/generated/lipton_sua-l-16oz.png" },
+  { m: "/images/menu/generated/lipton_xi_muoi-m-12oz.png", l: "/images/menu/generated/lipton_xi_muoi-l-16oz.png" },
+  { m: "/images/menu/generated/lipton_mat_ong-m-12oz.png", l: "/images/menu/generated/lipton_mat_ong-l-16oz.png" },
+  { m: "/images/menu/generated/lipton_midori-m-12oz.png", l: "/images/menu/generated/lipton_midori-l-16oz.png" },
+  { m: "/images/menu/generated/cam_vat-m-12oz.png", l: "/images/menu/generated/cam_vat-l-16oz.png" },
+  { m: "/images/menu/generated/cam_sua-m-12oz.png", l: "/images/menu/generated/cam_sua-l-16oz.png" },
+  { m: "/images/menu/generated/cam_mat_ong-m-12oz.png", l: "/images/menu/generated/cam_mat_ong-l-16oz.png" },
+  { m: "/images/menu/generated/cam_xi_muoi-m-12oz.png", l: "/images/menu/generated/cam_xi_muoi-l-16oz.png" },
+  { m: "/images/menu/generated/cam_midori-m-12oz.png", l: "/images/menu/generated/cam_midori-l-16oz.png" },
+];
+
+const getGeneratedMenuWebPath = (path) => path.replace(/\.png$/, ".jpg");
+
+for (const language of SUPPORTED_LANGUAGES) {
+  CONTENT[language].menu.items.forEach((item, index) => {
+    const asset = GENERATED_MENU_ASSETS[index];
+    const primaryImage = asset.single
+      ? getGeneratedMenuWebPath(asset.single)
+      : getGeneratedMenuWebPath(asset.m);
+
+    item.image = primaryImage;
+    item.images = asset.single
+      ? { single: getGeneratedMenuWebPath(asset.single) }
+      : {
+          m: { src: getGeneratedMenuWebPath(asset.m), ounces: 12 },
+          l: { src: getGeneratedMenuWebPath(asset.l), ounces: 16 },
+        };
+  });
+}
 

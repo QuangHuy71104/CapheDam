@@ -32,7 +32,10 @@ export function BranchContactActions({
   isStoreOpen = true,
   closedNotice,
 }) {
-  const [isClosedPopupOpen, setIsClosedPopupOpen] = useState(false);
+  const [popupState, setPopupState] = useState(() => ({
+    isOpen: false,
+    storeWasOpen: isStoreOpen,
+  }));
   const popupTitleId = useId();
   const popupDescriptionId = useId();
   const phoneValue = String(phone ?? "").trim();
@@ -49,11 +52,11 @@ export function BranchContactActions({
   const closedHours = closedNotice?.hoursValue ?? "";
   const closedCloseLabel = closedNotice?.closeLabel ?? "Đóng";
 
-  useEffect(() => {
-    if (isStoreOpen) {
-      setIsClosedPopupOpen(false);
-    }
-  }, [isStoreOpen]);
+  if (popupState.storeWasOpen !== isStoreOpen) {
+    setPopupState({ isOpen: false, storeWasOpen: isStoreOpen });
+  }
+
+  const isClosedPopupOpen = popupState.isOpen && !isStoreOpen;
 
   useEffect(() => {
     if (!isClosedPopupOpen) {
@@ -62,7 +65,7 @@ export function BranchContactActions({
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setIsClosedPopupOpen(false);
+        setPopupState({ isOpen: false, storeWasOpen: isStoreOpen });
       }
     };
 
@@ -73,10 +76,10 @@ export function BranchContactActions({
       document.body.classList.remove("branch-contact-popup-open");
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isClosedPopupOpen]);
+  }, [isClosedPopupOpen, isStoreOpen]);
 
   const closeClosedPopup = () => {
-    setIsClosedPopupOpen(false);
+    setPopupState({ isOpen: false, storeWasOpen: isStoreOpen });
   };
 
   const handleContactClick = (event) => {
@@ -85,7 +88,7 @@ export function BranchContactActions({
     }
 
     event.preventDefault();
-    setIsClosedPopupOpen(true);
+    setPopupState({ isOpen: true, storeWasOpen: isStoreOpen });
   };
 
   if (!contactName && !phoneValue && !zaloValue) {
@@ -111,7 +114,14 @@ export function BranchContactActions({
             isDisabled={!isStoreOpen}
           >
             <span className="branch-contact-icon" aria-hidden="true">
-              <img src="/images/ui/zalo.png" alt="" />
+              <img
+                src="/images/optimized/zalo-96.webp"
+                alt=""
+                width="96"
+                height="96"
+                loading="lazy"
+                decoding="async"
+              />
             </span>
             <span>{zaloText}</span>
           </ContactActionItem>

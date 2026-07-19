@@ -1,8 +1,6 @@
 ﻿.section {
   position: relative;
-  padding-top: clamp(86px, 11vw, 132px);
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 960px;
+  padding-top: clamp(44px, 6vw, 72px);
 }
 
 .section-stage {
@@ -85,7 +83,7 @@
 .page-note h3 {
   font-family: var(--font-display);
   line-height: 0.98;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
@@ -813,6 +811,21 @@ body.branch-contact-popup-open {
 }
 
 @media (max-width: 640px) {
+  .section {
+    padding-top: 28px;
+  }
+
+  .section-stage,
+  .ui-select-menu,
+  .branch-contact-popup-backdrop {
+    backdrop-filter: none;
+  }
+
+  .section-stage::after,
+  .page-note::before {
+    animation: none;
+  }
+
   .ui-select-menu {
     padding: 8px;
     border-radius: 20px;

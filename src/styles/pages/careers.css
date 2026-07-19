@@ -13,8 +13,12 @@
 .careers-stage {
   position: relative;
   overflow: visible;
-  padding-top: clamp(170px, 15vw, 230px);
+  padding-top: clamp(32px, 4vw, 54px);
   gap: 36px;
+}
+
+.careers-stage > .reviews-lamp-rail {
+  display: none;
 }
 
 .careers-overview {
@@ -71,7 +75,7 @@
 .career-card h3 {
   font-family: var(--font-display);
   line-height: 0.98;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
@@ -210,7 +214,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3vw, 2.55rem);
   line-height: 0.98;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
@@ -256,7 +260,7 @@
 .hiring-branch-item h4 {
   font-family: var(--font-display);
   font-size: 1.18rem;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .careers-note {
@@ -298,7 +302,11 @@
 
 @media (max-width: 1180px) {
   .careers-stage {
-    padding-top: clamp(148px, 20vw, 196px);
+    padding-top: 32px;
+  }
+
+  .careers-overview .section-heading-body {
+    grid-template-columns: 1fr;
   }
 
   .career-grid {
@@ -334,7 +342,7 @@
 
 @media (max-width: 760px) {
   .careers-stage {
-    padding-top: clamp(124px, 32vw, 164px);
+    padding-top: 22px;
   }
 }
 

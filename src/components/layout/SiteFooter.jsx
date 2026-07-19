@@ -1,7 +1,14 @@
 import { getRouteHref } from "../../utils/navigation.js";
 import { BrandWordmark } from "../common/BrandWordmark.jsx";
 
-export function SiteFooter({ content, currentYear, logoImage, onRouteClick, storeStatus }) {
+export function SiteFooter({
+  content,
+  currentYear,
+  logoImage,
+  onRouteClick,
+  onRouteIntent,
+  storeStatus,
+}) {
   const footerActions = [
     { route: "store", label: content.navLabels.store },
     { route: "contact", label: content.navLabels.contact },
@@ -38,7 +45,14 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
     if (social.iconSrc) {
       return (
         <span className="footer-social-icon" aria-hidden="true">
-          <img src={social.iconSrc} alt="" />
+          <img
+            src={social.iconSrc}
+            alt=""
+            width="32"
+            height="32"
+            loading="lazy"
+            decoding="async"
+          />
         </span>
       );
     }
@@ -75,6 +89,7 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
                   alt={content.brand.logoAlt}
                   width="96"
                   height="96"
+                  loading="lazy"
                   decoding="async"
                 />
               </span>
@@ -117,6 +132,8 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
                   }`}
                   href={getRouteHref(action.route)}
                   onClick={(event) => onRouteClick(event, action.route)}
+                  onPointerEnter={() => onRouteIntent(action.route)}
+                  onFocus={() => onRouteIntent(action.route)}
                 >
                   {action.label}
                 </a>
@@ -136,6 +153,8 @@ export function SiteFooter({ content, currentYear, logoImage, onRouteClick, stor
                     key={`${section.title}-${link.label}`}
                     href={getRouteHref(link.route)}
                     onClick={(event) => onRouteClick(event, link.route, link.sectionId)}
+                    onPointerEnter={() => onRouteIntent(link.route)}
+                    onFocus={() => onRouteIntent(link.route)}
                   >
                     {link.label}
                   </a>

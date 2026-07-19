@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { CustomSelect } from "../components/common/CustomSelect.jsx";
+import "../styles/pages/contact.css";
 import {
   isContactWebhookConfigured,
   submitContactFormToWebhook,

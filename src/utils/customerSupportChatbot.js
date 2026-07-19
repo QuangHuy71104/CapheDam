@@ -1,15 +1,27 @@
+const KAPI_OUT_OF_SCOPE_REPLY_VI =
+  "Mình chưa được đào tạo để trả lời những câu hỏi như thế này, bạn vui lòng liên hệ lại nhân viên của chi nhánh bạn muốn liên hệ để được giải đáp cụ thể hơn.";
+const KAPI_OUT_OF_SCOPE_REPLY_EN =
+  "I have not been trained to answer questions like that yet. Please contact the staff of the branch you want to reach for more specific support.";
+const KAPI_NOTICE_VI =
+  "Kapi hỗ trợ tự động khi quán đóng. Câu trả lời chỉ để tham khảo; cần hỗ trợ chính xác, bạn liên hệ chi nhánh khi quán mở nhé.";
+const KAPI_NOTICE_EN =
+  "Kapi gives automated support while the store is closed. Replies are for reference; for exact help, contact a branch when the store opens.";
+
 const CHATBOT_COPY = {
   vi: {
-    toggleLabel: "Hỗ trợ khách",
-    openLabel: "Mở chatbot hỗ trợ khách hàng",
+    toggleLabel: "Kapi hỗ trợ",
+    openLabel: "Mở Kapi hỗ trợ khách hàng",
     closeLabel: "Thu gọn chatbot",
     resetLabel: "Làm mới hội thoại",
-    title: "Chat hỗ trợ khách hàng",
-    subtitle: "Tự động từ dữ liệu thật của quán",
-    badge: "Trợ lý tự động",
-    inputPlaceholder: "Hỏi về menu, chi nhánh, giờ mở cửa...",
+    title: "Kapi hỗ trợ khách hàng",
+    subtitle: "",
+    badge: "",
+    note: KAPI_NOTICE_VI,
+    inputPlaceholder: "Hỏi về menu, chi nhánh, giờ mở cửa",
     sendLabel: "Gửi",
-    typingLabel: "Đang soạn trả lời...",
+    typingLabel: "Kapi đang soạn trả lời",
+    aiUnavailable:
+      "Kapi đang bận xíu hoặc phản hồi hơi chậm. Bạn thử gửi lại sau vài giây nhé.",
     statusOpen: "đang mở",
     statusClosed: "đã đóng",
     phoneLabel: "Số liên hệ",
@@ -22,16 +34,16 @@ const CHATBOT_COPY = {
     },
     intro: ({ brandName }) =>
       [
-        `Tôi là trợ lý hỗ trợ của ${brandName}.`,
-        "Tôi có thể trả lời nhanh về menu, chi nhánh, giao nước, tuyển dụng và cách liên hệ quán.",
+        `Mình là Kapi của ${brandName}.`,
+        "Bạn cần menu, chi nhánh, giao nước, tuyển dụng hay cách liên hệ quán thì cứ nhắn Kapi, mình hỗ trợ gọn xinh ngay.",
       ].join("\n"),
     hours: ({ brandName, storeStatus, header }) =>
       [
         `${brandName} mở cửa mỗi ngày ${header.availabilityHours}.`,
         `Trạng thái hiện tại: ${storeStatus.isOpen ? header.statusOpen : header.statusClosed}.`,
-        "Nếu bạn cần đi nhanh, tôi có thể chỉ chi nhánh phù hợp hoặc mở menu ngay cho bạn.",
+        "Nếu bạn muốn đi nhanh, Kapi mở menu hoặc chỉ đúng chi nhánh hợp gu ngay.",
       ].join("\n"),
-    menuShowcaseLead: "Đây là vài món khách hỏi nhiều:",
+    menuShowcaseLead: "Kapi gửi bạn vài món khách hỏi nhiều, toàn gương mặt sáng giá:",
     menuItem: (item) =>
       [
         `${item.name} hiện có giá ${item.price}.`,
@@ -40,11 +52,11 @@ const CHATBOT_COPY = {
       ]
         .filter(Boolean)
         .join("\n"),
-    menuAmbiguousLead: "Tôi thấy bạn đang hỏi nhóm món khá giống nhau:",
+    menuAmbiguousLead: "Kapi thấy bạn đang hỏi nhóm món khá giống nhau, để mình tách gọn ra nhé:",
     menuFooter:
-      "Bạn có thể báo mức đường và đá ngay lúc gọi để quầy làm đúng khẩu vị.",
+      "Bạn chỉ cần báo mức đường và đá khi gọi là quầy pha đúng gu rất nhanh.",
     branchLead: (count) =>
-      `Hiện hệ thống có ${count} chi nhánh. Bạn có thể xem nhanh một vài điểm dưới đây:`,
+      `Hiện hệ thống có ${count} chi nhánh. Kapi gửi bạn vài lựa chọn gọn đẹp bên dưới nhé:`,
     branchSpecific: (branch, phoneLabel) =>
       [
         `${branch.name}`,
@@ -53,54 +65,64 @@ const CHATBOT_COPY = {
       ]
         .filter(Boolean)
         .join("\n"),
-    branchMatchedLead: "Tôi thấy bạn đang nhắc tới các chi nhánh sau:",
+    branchMatchedLead: "Kapi thấy bạn đang nhắc tới các chi nhánh này:",
     delivery: ({ deliveryNotice, branch }) =>
       [
         deliveryNotice.title,
         branch?.contactPhone
-          ? `Nếu bạn đang hỏi ${branch.name}, bạn có thể gọi ${branch.contactPhone} để xác nhận khu vực giao và thời gian nhận đơn.`
+          ? `Nếu bạn hỏi ${branch.name}, gọi ${branch.contactPhone} là chốt nhanh được khu vực giao và thời gian nhận đơn.`
           : deliveryNotice.description,
         deliveryNotice.contactHint,
       ].join("\n"),
     takeaway: (answer) => answer,
     customize: (answer) => answer,
-    contact: ({ hotlineLabel, hotlinePhone, contactTitle }) =>
+    payment: (paymentPolicy) => paymentPolicy,
+    icedTeaPolicy: ({ purchasePolicy, containerPolicy }) =>
+      [purchasePolicy, containerPolicy].filter(Boolean).join("\n"),
+    cornMilkPolicy: ({ packaging, cupPolicy }) =>
+      [packaging, cupPolicy].filter(Boolean).join("\n"),
+    contact: ({ contactTitle }) =>
       [
-        `${hotlineLabel}: ${hotlinePhone}.`,
-        `Nếu bạn cần để lại phản hồi, hợp tác hoặc muốn quán gọi lại, mục "${contactTitle}" là luồng phù hợp nhất.`,
+        `Nếu bạn cần phản hồi, hợp tác hoặc muốn quán gọi lại, mục "${contactTitle}" là đường đi gọn nhất, Kapi chỉ đúng chỗ cho bạn ngay.`,
       ].join("\n"),
     form: (contactDescription) =>
       [
         contactDescription,
-        "Bạn chỉ cần để lại họ tên, số điện thoại và lời nhắn đủ rõ để quán xử lý nhanh hơn.",
+        "Bạn để lại họ tên, số điện thoại và lời nhắn rõ một chút, Kapi sẽ giúp chuyển đúng luồng để quán xử lý nhanh.",
       ].join("\n"),
     jobs: ({ careers }) =>
       [
         careers.title,
         careers.spotlightText,
+        "Nếu bạn muốn đi thẳng vào người phụ trách, Kapi mở sẵn Zalo hoặc số gọi ngay bên dưới cho bạn.",
       ].join("\n"),
-    fallback:
-      "Tôi chưa bắt đúng ý câu hỏi đó. Bạn có thể hỏi theo các nhóm như giờ mở cửa, menu, chi nhánh, giao nước, tuyển dụng hoặc liên hệ.",
+    fallback: KAPI_OUT_OF_SCOPE_REPLY_VI,
     actions: {
       viewMenu: "Xem menu",
       viewStore: "Xem cửa hàng",
       viewContact: "Trang liên hệ",
       viewJobs: "Xem tuyển dụng",
-      callHotline: "Gọi hotline",
+      openZaloPicker: "Chọn chi nhánh Zalo",
+      openCallPicker: "Chọn chi nhánh để gọi",
+      openRecruitmentZaloPicker: "Zalo tuyển dụng",
+      openRecruitmentCallPicker: "Gọi tuyển dụng",
       orderShopee: "Đặt qua Shopee Food",
     },
   },
   en: {
-    toggleLabel: "Customer Support",
-    openLabel: "Open customer support chatbot",
+    toggleLabel: "Chat with Kapi",
+    openLabel: "Open Kapi customer support chat",
     closeLabel: "Minimize chatbot",
     resetLabel: "Reset conversation",
-    title: "Customer Support Chat",
-    subtitle: "Auto-replies from real store data",
-    badge: "Automated assistant",
-    inputPlaceholder: "Ask about menu, branches, opening hours...",
+    title: "Kapi Customer Support",
+    subtitle: "",
+    badge: "",
+    note: KAPI_NOTICE_EN,
+    inputPlaceholder: "Ask about menu, branches, opening hours",
     sendLabel: "Send",
-    typingLabel: "Drafting a reply...",
+    typingLabel: "Kapi is drafting a reply",
+    aiUnavailable:
+      "Kapi is a little busy or replying slowly. Please try again in a few seconds.",
     statusOpen: "open now",
     statusClosed: "closed now",
     phoneLabel: "Phone",
@@ -113,16 +135,16 @@ const CHATBOT_COPY = {
     },
     intro: ({ brandName }) =>
       [
-        `I am the support assistant for ${brandName}.`,
-        "I can help with menu questions, branches, delivery, hiring, and the best way to contact the team.",
+        `Hi, I am Kapi for ${brandName}.`,
+        "Ask me about the menu, branches, delivery, hiring, or the fastest way to reach the team. I will keep it cute, clear, and helpful.",
       ].join("\n"),
     hours: ({ brandName, storeStatus, header }) =>
       [
         `${brandName} is open daily from ${header.availabilityHours}.`,
         `Current status: ${storeStatus.isOpen ? header.statusOpen : header.statusClosed}.`,
-        "If you want to move fast, I can point you to a branch or open the menu next.",
+        "If you want the fast lane, Kapi can open the menu or point you to the right branch next.",
       ].join("\n"),
-    menuShowcaseLead: "Here are a few drinks customers ask for often:",
+    menuShowcaseLead: "Kapi picked a few drinks customers ask for often. Quiet standouts, really:",
     menuItem: (item) =>
       [
         `${item.name} is currently ${item.price}.`,
@@ -131,10 +153,10 @@ const CHATBOT_COPY = {
       ]
         .filter(Boolean)
         .join("\n"),
-    menuAmbiguousLead: "I think you are asking about a few similar drinks:",
+    menuAmbiguousLead: "Kapi thinks you mean a few similar drinks, so let me separate them cleanly:",
     menuFooter: "Sweetness and ice can be adjusted when ordering.",
     branchLead: (count) =>
-      `There are currently ${count} branches in the system. Here are a few quick options:`,
+      `There are currently ${count} branches in the system. Kapi can share a few quick options:`,
     branchSpecific: (branch, phoneLabel) =>
       [
         `${branch.name}`,
@@ -143,44 +165,75 @@ const CHATBOT_COPY = {
       ]
         .filter(Boolean)
         .join("\n"),
-    branchMatchedLead: "I think you are referring to these branches:",
+    branchMatchedLead: "Kapi thinks you are referring to these branches:",
     delivery: ({ deliveryNotice, branch }) =>
       [
         deliveryNotice.title,
         branch?.contactPhone
-          ? `If you mean ${branch.name}, you can call ${branch.contactPhone} to confirm delivery coverage and order timing.`
+          ? `If you mean ${branch.name}, calling ${branch.contactPhone} is the quickest way to confirm delivery coverage and timing.`
           : deliveryNotice.description,
         deliveryNotice.contactHint,
       ].join("\n"),
     takeaway: (answer) => answer,
     customize: (answer) => answer,
-    contact: ({ hotlineLabel, hotlinePhone, contactTitle }) =>
+    payment: (paymentPolicy) => paymentPolicy,
+    icedTeaPolicy: ({ purchasePolicy, containerPolicy }) =>
+      [purchasePolicy, containerPolicy].filter(Boolean).join("\n"),
+    cornMilkPolicy: ({ packaging, cupPolicy }) =>
+      [packaging, cupPolicy].filter(Boolean).join("\n"),
+    contact: ({ contactTitle }) =>
       [
-        `${hotlineLabel}: ${hotlinePhone}.`,
-        `If you want to leave feedback, discuss a partnership, or ask the team to call you back, the "${contactTitle}" page is the right path.`,
+        `If you want to leave feedback, discuss a partnership, or ask the team to call you back, the "${contactTitle}" page is the cleanest path and Kapi can guide you there fast.`,
       ].join("\n"),
     form: (contactDescription) =>
       [
         contactDescription,
-        "Leave your name, phone number, and a clear message so the team can route it faster.",
+        "Leave your name, phone number, and a clear message. Kapi will help route it quickly without guesswork.",
       ].join("\n"),
     jobs: ({ careers }) =>
       [
         careers.title,
         careers.spotlightText,
+        "If you want the direct route, Kapi can open the recruiter contact options right below.",
       ].join("\n"),
-    fallback:
-      "I did not catch that clearly. You can ask about opening hours, menu items, branches, delivery, hiring, or contact options.",
+    fallback: KAPI_OUT_OF_SCOPE_REPLY_EN,
     actions: {
       viewMenu: "View menu",
       viewStore: "View stores",
       viewContact: "Contact page",
       viewJobs: "View careers",
-      callHotline: "Call hotline",
+      openZaloPicker: "Choose Zalo branch",
+      openCallPicker: "Choose branch to call",
+      openRecruitmentZaloPicker: "Recruitment Zalo",
+      openRecruitmentCallPicker: "Recruitment call",
       orderShopee: "Order on Shopee Food",
     },
   },
 };
+
+const ZALO_CONTACT_KEYWORDS = ["zalo", "nhan tin", "message", "chat"];
+const CALL_CONTACT_KEYWORDS = [
+  "goi",
+  "call",
+  "phone",
+  "sdt",
+  "so dien thoai",
+];
+const ICED_TEA_POLICY_KEYWORDS = ["tra da", "iced tea"];
+const CORN_MILK_KEYWORDS = ["sua bap", "corn milk"];
+const CORN_MILK_POLICY_DETAIL_KEYWORDS = [
+  "chai",
+  "bottle",
+  "ly",
+  "cup",
+  "size",
+  "dung",
+  "container",
+  "cai tay",
+  "cai ly",
+  "xin ly",
+  "them ly",
+];
 
 const INTENT_KEYWORDS = {
   greeting: [
@@ -220,7 +273,10 @@ const INTENT_KEYWORDS = {
     "menu",
     "thuc don",
     "gia",
+    "gia tien",
+    "bao nhieu",
     "gia bao nhieu",
+    "bao nhieu tien",
     "drink",
     "drinks",
     "coffee",
@@ -248,7 +304,6 @@ const INTENT_KEYWORDS = {
   ],
   customize: [
     "duong",
-    "da",
     "sweetness",
     "ice",
     "it da",
@@ -256,9 +311,22 @@ const INTENT_KEYWORDS = {
     "adjust",
     "customize",
   ],
+  payment: [
+    "chuyen khoan",
+    "tien mat",
+    "thanh toan",
+    "quet ma",
+    "ma qr",
+    "bank transfer",
+    "bank transfers",
+    "cash",
+    "payment",
+    "pay",
+    "transfer",
+    "transfers",
+  ],
   contact: [
     "lien he",
-    "hotline",
     "so dien thoai",
     "sdt",
     "dien thoai",
@@ -333,6 +401,110 @@ const TOKEN_STOP_WORDS = new Set([
   "with",
 ]);
 
+const REPLY_RESOLUTION_MATCHED = "matched";
+const REPLY_RESOLUTION_FALLBACK = "fallback";
+const ENGLISH_LANGUAGE_TOKENS = new Set([
+  "accept",
+  "address",
+  "available",
+  "bank",
+  "branch",
+  "can",
+  "cash",
+  "close",
+  "coffee",
+  "could",
+  "delivery",
+  "do",
+  "does",
+  "drink",
+  "get",
+  "have",
+  "hello",
+  "help",
+  "hiring",
+  "hours",
+  "how",
+  "is",
+  "job",
+  "location",
+  "menu",
+  "milk",
+  "near",
+  "open",
+  "pay",
+  "payment",
+  "please",
+  "price",
+  "see",
+  "store",
+  "thanks",
+  "time",
+  "transfer",
+  "want",
+  "what",
+  "when",
+  "where",
+  "which",
+  "would",
+  "you",
+]);
+const VIETNAMESE_LANGUAGE_TOKENS = new Set([
+  "ban",
+  "bao",
+  "bap",
+  "ca",
+  "chuyen",
+  "co",
+  "cua",
+  "dia",
+  "dong",
+  "duoc",
+  "giao",
+  "gia",
+  "gio",
+  "khong",
+  "may",
+  "mat",
+  "mo",
+  "nhanh",
+  "nhieu",
+  "nuoc",
+  "phe",
+  "quan",
+  "sua",
+  "thanh",
+  "tien",
+  "tuyen",
+]);
+const STRONG_ENGLISH_LANGUAGE_TOKENS = new Set([
+  "address",
+  "cash",
+  "delivery",
+  "hello",
+  "hiring",
+  "hours",
+  "payment",
+  "please",
+  "price",
+  "thanks",
+  "transfer",
+  "what",
+  "when",
+  "where",
+]);
+const OTHER_LANGUAGE_TOKENS = new Set([
+  "bonjour",
+  "gracias",
+  "hola",
+  "merci",
+  "por",
+  "que",
+  "tienen",
+  "usted",
+  "vous",
+]);
+
 function normalizeText(value = "") {
   return String(value)
     .normalize("NFD")
@@ -345,10 +517,72 @@ function normalizeText(value = "") {
     .trim();
 }
 
+export function detectCustomerSupportLanguage(message, fallbackLanguage = "vi") {
+  const rawMessage = String(message ?? "").trim();
+  const normalizedFallback = fallbackLanguage === "en" ? "en" : "vi";
+
+  if (!rawMessage) {
+    return normalizedFallback;
+  }
+
+  const tokens = normalizeText(rawMessage).split(" ").filter(Boolean);
+  const englishScore = tokens.reduce(
+    (score, token) => score + (ENGLISH_LANGUAGE_TOKENS.has(token) ? 1 : 0),
+    0
+  );
+  const vietnameseScore = tokens.reduce(
+    (score, token) => score + (VIETNAMESE_LANGUAGE_TOKENS.has(token) ? 1 : 0),
+    0
+  );
+  const hasStrongEnglishToken = tokens.some((token) =>
+    STRONG_ENGLISH_LANGUAGE_TOKENS.has(token)
+  );
+  const otherLanguageScore = tokens.reduce(
+    (score, token) => score + (OTHER_LANGUAGE_TOKENS.has(token) ? 1 : 0),
+    0
+  );
+
+  if (/[^\p{Script=Latin}\p{Number}\p{Punctuation}\p{Separator}\p{Emoji_Presentation}]/u.test(rawMessage)) {
+    return "auto";
+  }
+
+  if (otherLanguageScore > englishScore && otherLanguageScore > vietnameseScore) {
+    return "auto";
+  }
+
+  if (/[ăâđêôơưĂÂĐÊÔƠƯ]/u.test(rawMessage)) {
+    return "vi";
+  }
+
+  if (englishScore > vietnameseScore && (englishScore >= 2 || hasStrongEnglishToken)) {
+    return "en";
+  }
+
+  if (vietnameseScore > englishScore && vietnameseScore >= 2) {
+    return "vi";
+  }
+
+  if (/\p{Letter}/u.test(rawMessage)) {
+    return "auto";
+  }
+
+  return normalizedFallback;
+}
+
 function tokenizeText(value) {
   return normalizeText(value)
     .split(" ")
     .filter((token) => token && !TOKEN_STOP_WORDS.has(token));
+}
+
+function hasKeywordMatch(normalizedText, keyword) {
+  const normalizedKeyword = normalizeText(keyword);
+
+  if (!normalizedText || !normalizedKeyword) {
+    return false;
+  }
+
+  return ` ${normalizedText} `.includes(` ${normalizedKeyword} `);
 }
 
 function toListLines(items, formatter) {
@@ -404,6 +638,18 @@ function createExternalAction(label, href, external = true) {
   };
 }
 
+function createContactPickerAction(label, pickerMode) {
+  if (!label || !pickerMode) {
+    return null;
+  }
+
+  return {
+    type: "contactPicker",
+    label,
+    pickerMode,
+  };
+}
+
 function createPhoneAction(label, phone) {
   const digits = String(phone ?? "").replace(/[^\d+]/g, "");
 
@@ -428,8 +674,92 @@ function getIntroActions(copy) {
   ];
 }
 
+function getOutOfScopeActions(copy) {
+  return [
+    createContactPickerAction(copy.actions.openZaloPicker, "zalo"),
+    createContactPickerAction(copy.actions.openCallPicker, "call"),
+    createRouteAction(copy.actions.viewStore, "store"),
+  ].filter(Boolean);
+}
+
 function getBranchSearchText(branch) {
   return [branch.name, branch.area, branch.locality, branch.address].filter(Boolean).join(" ");
+}
+
+function matchesAnyKeyword(normalizedMessage, keywords) {
+  return keywords.some((keyword) => hasKeywordMatch(normalizedMessage, keyword));
+}
+
+function getHiringBranchNames(careers) {
+  return (Array.isArray(careers?.hiringBranches) ? careers.hiringBranches : [])
+    .map((branch) => branch?.name)
+    .filter(Boolean);
+}
+
+function buildQuickBranchContactReply({
+  language,
+  matchedBranch,
+  wantsCall,
+  wantsZalo,
+}) {
+  const channelText =
+    wantsCall && wantsZalo
+      ? language === "en"
+        ? "message on Zalo or call"
+        : "nhắn Zalo hoặc gọi điện"
+      : wantsZalo
+        ? language === "en"
+          ? "message on Zalo"
+          : "nhắn Zalo"
+        : language === "en"
+          ? "call directly"
+          : "gọi điện trực tiếp";
+  const branchText = matchedBranch?.name
+    ? language === "en"
+      ? `for ${matchedBranch.name}`
+      : `cho ${matchedBranch.name}`
+    : language === "en"
+      ? "for the right branch"
+      : "đúng chi nhánh";
+
+  if (language === "en") {
+    return [
+      `I can help you ${channelText} ${branchText} faster by opening the quick branch picker in the contact rail.`,
+      "Tap the matching option below, choose the branch, and you are one clean step away from the store.",
+    ].join("\n");
+  }
+
+  return [
+    `Dạ, để ${channelText} ${branchText} nhanh hơn, mình mở ngay danh sách chi nhánh trên thanh liên hệ nhanh cho bạn chọn.`,
+    "Bạn chỉ cần bấm đúng mục bên dưới, chọn chi nhánh, là có thể liên hệ ngay. Gọn như một chạm thôi ạ.",
+  ].join("\n");
+}
+
+function buildRecruitmentContactReply({
+  careers,
+  language,
+}) {
+  const branchNames = getHiringBranchNames(careers);
+  const branchSummary = branchNames.join(", ");
+
+  if (language === "en") {
+    return [
+      "If you want to ask about recruitment by Zalo or phone, I will prioritize the branches that are hiring right now.",
+      branchSummary
+        ? `Current hiring branches: ${branchSummary}.`
+        : careers?.hiringBranchesDescription || "The careers page has the current hiring branch list.",
+      "Each branch includes the recruiter name, Zalo contact, and phone number. Pick the one you want below and you are straight to the point.",
+    ].join("\n");
+  }
+
+  return [
+    "Dạ, nếu bạn muốn hỏi tuyển dụng qua Zalo hoặc gọi điện, mình sẽ ưu tiên hiện ngay các chi nhánh đang tuyển để bạn chọn nhanh.",
+    branchSummary
+      ? `Các chi nhánh đang tuyển: ${branchSummary}.`
+      : careers?.hiringBranchesDescription ||
+        "Trang tuyển dụng đang có danh sách các chi nhánh nhận hồ sơ.",
+    "Mỗi chi nhánh đều có người phụ trách, Zalo và số điện thoại. Bạn chọn đúng nơi cần hỏi là tới thẳng người phù hợp, đỡ vòng vo ạ.",
+  ].join("\n");
 }
 
 function scoreMatch(queryText, queryTokens, candidateText) {
@@ -457,11 +787,13 @@ function findBestMenuMatches(message, menuItems) {
   return menuItems
     .map((item) => ({
       item,
-      score: scoreMatch(
-        normalizedMessage,
-        queryTokens,
-        [item.name, item.tag, item.desc].filter(Boolean).join(" ")
-      ),
+      score:
+        scoreMatch(
+          normalizedMessage,
+          queryTokens,
+          [item.name, item.tag, item.desc].filter(Boolean).join(" ")
+        ) +
+        (normalizedMessage.includes(normalizeText(item.name)) ? 6 : 0),
     }))
     .filter((entry) => entry.score >= 3)
     .sort((left, right) => right.score - left.score);
@@ -485,7 +817,7 @@ function detectIntent(message) {
   const scoredIntents = Object.entries(INTENT_KEYWORDS).map(([intent, keywords]) => ({
     intent,
     score: keywords.reduce(
-      (total, keyword) => total + (normalizedMessage.includes(keyword) ? 1 : 0),
+      (total, keyword) => total + (hasKeywordMatch(normalizedMessage, keyword) ? 1 : 0),
       0
     ),
   }));
@@ -494,12 +826,21 @@ function detectIntent(message) {
   return bestIntent?.score ? bestIntent.intent : null;
 }
 
-function createAssistantMessage(text, actions = []) {
+function createAssistantMessage(
+  text,
+  actions = [],
+  resolution = REPLY_RESOLUTION_MATCHED
+) {
   return {
     role: "assistant",
     text,
     actions: actions.filter(Boolean),
+    resolution,
   };
+}
+
+export function shouldPreferLocalCustomerSupportReply(reply) {
+  return reply?.resolution !== REPLY_RESOLUTION_FALLBACK;
 }
 
 export function getCustomerSupportChatbotCopy(language) {
@@ -531,11 +872,79 @@ export function createCustomerSupportReply({
   const branchMatches = findBestBranchMatches(message, branches);
   const matchedBranch = branchMatches[0]?.branch ?? null;
   const detectedIntent = detectIntent(message);
+  const normalizedMessage = normalizeText(message);
+  const wantsZalo = matchesAnyKeyword(normalizedMessage, ZALO_CONTACT_KEYWORDS);
+  const wantsCall = matchesAnyKeyword(normalizedMessage, CALL_CONTACT_KEYWORDS);
+  const wantsQuickBranchContact = (wantsZalo || wantsCall) && (matchedBranch || detectedIntent);
+  const asksAboutIcedTea = matchesAnyKeyword(
+    normalizedMessage,
+    ICED_TEA_POLICY_KEYWORDS
+  );
+  const asksAboutCornMilk = matchesAnyKeyword(
+    normalizedMessage,
+    CORN_MILK_KEYWORDS
+  );
+  const asksAboutCornMilkPolicy =
+    asksAboutCornMilk &&
+    matchesAnyKeyword(normalizedMessage, CORN_MILK_POLICY_DETAIL_KEYWORDS);
+  const hasRecruitmentKeyword = matchesAnyKeyword(
+    normalizedMessage,
+    INTENT_KEYWORDS.jobs
+  );
 
   if (detectedIntent === "greeting") {
     return createAssistantMessage(
       copy.intro({ brandName: content.brand.name }),
       getIntroActions(copy)
+    );
+  }
+
+  if (detectedIntent === "jobs" || (hasRecruitmentKeyword && (wantsZalo || wantsCall))) {
+    const recruitmentActions =
+      wantsCall && !wantsZalo
+        ? [
+            createContactPickerAction(copy.actions.openRecruitmentCallPicker, "recruitment-call"),
+            createRouteAction(copy.actions.viewJobs, "careers"),
+            createContactPickerAction(copy.actions.openRecruitmentZaloPicker, "recruitment-zalo"),
+          ]
+        : wantsZalo && !wantsCall
+          ? [
+              createContactPickerAction(copy.actions.openRecruitmentZaloPicker, "recruitment-zalo"),
+              createRouteAction(copy.actions.viewJobs, "careers"),
+              createContactPickerAction(copy.actions.openRecruitmentCallPicker, "recruitment-call"),
+            ]
+          : [
+              createContactPickerAction(copy.actions.openRecruitmentZaloPicker, "recruitment-zalo"),
+              createContactPickerAction(copy.actions.openRecruitmentCallPicker, "recruitment-call"),
+              createRouteAction(copy.actions.viewJobs, "careers"),
+            ];
+
+    return createAssistantMessage(
+      buildRecruitmentContactReply({
+        careers,
+        language,
+      }),
+      recruitmentActions
+    );
+  }
+
+  if (asksAboutIcedTea) {
+    return createAssistantMessage(
+      copy.icedTeaPolicy({
+        purchasePolicy: content.supportKnowledge?.icedTeaPurchasePolicy,
+        containerPolicy: content.supportKnowledge?.icedTeaContainerPolicy,
+      }),
+      [createRouteAction(copy.actions.viewMenu, "menu")]
+    );
+  }
+
+  if (asksAboutCornMilkPolicy) {
+    return createAssistantMessage(
+      copy.cornMilkPolicy({
+        packaging: content.supportKnowledge?.cornMilkPackaging,
+        cupPolicy: content.supportKnowledge?.cornMilkCupPolicy,
+      }),
+      [createRouteAction(copy.actions.viewMenu, "menu")]
     );
   }
 
@@ -579,6 +988,37 @@ export function createCustomerSupportReply({
   }
 
   if (detectedIntent === "delivery") {
+    if (wantsQuickBranchContact) {
+      const quickContactActions =
+        wantsCall && !wantsZalo
+          ? [
+              createContactPickerAction(copy.actions.openCallPicker, "call"),
+              createRouteAction(copy.actions.viewStore, "store"),
+              createExternalAction(copy.actions.orderShopee, menu.deliveryNotice.shopeeFoodHref),
+            ]
+          : wantsZalo && !wantsCall
+            ? [
+                createContactPickerAction(copy.actions.openZaloPicker, "zalo"),
+                createRouteAction(copy.actions.viewStore, "store"),
+                createExternalAction(copy.actions.orderShopee, menu.deliveryNotice.shopeeFoodHref),
+              ]
+            : [
+                createContactPickerAction(copy.actions.openZaloPicker, "zalo"),
+                createContactPickerAction(copy.actions.openCallPicker, "call"),
+                createRouteAction(copy.actions.viewStore, "store"),
+              ];
+
+      return createAssistantMessage(
+        buildQuickBranchContactReply({
+          language,
+          matchedBranch,
+          wantsCall,
+          wantsZalo,
+        }),
+        quickContactActions
+      );
+    }
+
     return createAssistantMessage(
       copy.delivery({
         deliveryNotice: menu.deliveryNotice,
@@ -589,7 +1029,7 @@ export function createCustomerSupportReply({
         createExternalAction(copy.actions.orderShopee, menu.deliveryNotice.shopeeFoodHref),
         matchedBranch
           ? createPhoneAction(`${copy.phoneLabel}: ${matchedBranch.contactPhone}`, matchedBranch.contactPhone)
-          : createPhoneAction(copy.actions.callHotline, storeContent.hotlinePhone),
+          : createRouteAction(copy.actions.viewContact, "contact"),
       ]
     );
   }
@@ -608,35 +1048,92 @@ export function createCustomerSupportReply({
     ]);
   }
 
-  if (detectedIntent === "contact") {
+  if (detectedIntent === "payment") {
     return createAssistantMessage(
-      copy.contact({
-        hotlineLabel: storeContent.hotlineLabel,
-        hotlinePhone: matchedBranch?.contactPhone ?? storeContent.hotlinePhone,
-        contactTitle: content.navLabels.contact,
-      }),
-      [
-        createPhoneAction(copy.actions.callHotline, matchedBranch?.contactPhone ?? storeContent.hotlinePhone),
-        createRouteAction(copy.actions.viewContact, "contact"),
-      ]
+      copy.payment(content.supportKnowledge?.paymentPolicy ?? ""),
+      [createRouteAction(copy.actions.viewMenu, "menu")]
+    );
+  }
+
+  if (detectedIntent === "contact") {
+    if (wantsQuickBranchContact) {
+      const quickContactActions =
+        wantsCall && !wantsZalo
+          ? [
+              createContactPickerAction(copy.actions.openCallPicker, "call"),
+              createRouteAction(copy.actions.viewStore, "store"),
+              createRouteAction(copy.actions.viewContact, "contact"),
+            ]
+          : wantsZalo && !wantsCall
+            ? [
+                createContactPickerAction(copy.actions.openZaloPicker, "zalo"),
+                createRouteAction(copy.actions.viewStore, "store"),
+                createRouteAction(copy.actions.viewContact, "contact"),
+              ]
+            : [
+                createContactPickerAction(copy.actions.openZaloPicker, "zalo"),
+                createContactPickerAction(copy.actions.openCallPicker, "call"),
+                createRouteAction(copy.actions.viewStore, "store"),
+              ];
+
+      return createAssistantMessage(
+        buildQuickBranchContactReply({
+          language,
+          matchedBranch,
+          wantsCall,
+          wantsZalo,
+        }),
+        quickContactActions
+      );
+    }
+
+    return createAssistantMessage(
+      copy.contact({ contactTitle: content.navLabels.contact }),
+      matchedBranch
+        ? [
+            createPhoneAction(`${copy.phoneLabel}: ${matchedBranch.contactPhone}`, matchedBranch.contactPhone),
+            createRouteAction(copy.actions.viewContact, "contact"),
+          ]
+        : [createRouteAction(copy.actions.viewContact, "contact")]
     );
   }
 
   if (detectedIntent === "form") {
     return createAssistantMessage(copy.form(contact.description), [
       createRouteAction(copy.actions.viewContact, "contact"),
-      createPhoneAction(copy.actions.callHotline, storeContent.hotlinePhone),
-    ]);
-  }
-
-  if (detectedIntent === "jobs") {
-    return createAssistantMessage(copy.jobs({ careers }), [
-      createRouteAction(copy.actions.viewJobs, "careers"),
-      createRouteAction(copy.actions.viewContact, "contact"),
     ]);
   }
 
   if (branchMatches.length > 0 || detectedIntent === "branch") {
+    if (wantsQuickBranchContact) {
+      const quickContactActions =
+        wantsCall && !wantsZalo
+          ? [
+              createContactPickerAction(copy.actions.openCallPicker, "call"),
+              createRouteAction(copy.actions.viewStore, "store"),
+            ]
+          : wantsZalo && !wantsCall
+            ? [
+                createContactPickerAction(copy.actions.openZaloPicker, "zalo"),
+                createRouteAction(copy.actions.viewStore, "store"),
+              ]
+            : [
+                createContactPickerAction(copy.actions.openZaloPicker, "zalo"),
+                createContactPickerAction(copy.actions.openCallPicker, "call"),
+                createRouteAction(copy.actions.viewStore, "store"),
+              ];
+
+      return createAssistantMessage(
+        buildQuickBranchContactReply({
+          language,
+          matchedBranch,
+          wantsCall,
+          wantsZalo,
+        }),
+        quickContactActions
+      );
+    }
+
     if (branchMatches.length === 1 || (branchMatches[0]?.score ?? 0) >= 8) {
       return createAssistantMessage(
         copy.branchSpecific(branchMatches[0].branch, copy.phoneLabel),
@@ -681,5 +1178,9 @@ export function createCustomerSupportReply({
     );
   }
 
-  return createAssistantMessage(copy.fallback, getIntroActions(copy));
+  return createAssistantMessage(
+    copy.fallback,
+    getOutOfScopeActions(copy),
+    REPLY_RESOLUTION_FALLBACK
+  );
 }

@@ -3,35 +3,65 @@
   --motion-ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-.main-content {
-  animation: page-enter 0.76s var(--motion-ease-out);
-  transform-origin: top center;
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .fade-in {
   opacity: 0;
   transform: translateY(32px);
   transition:
     opacity 0.82s ease,
     transform 0.82s var(--motion-ease-out);
-  will-change: opacity, transform;
 }
 
 .fade-in.show {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Mobile GPUs are most sensitive to large blurred layers and concurrent
+   perpetual animations. Keep the reveal language, but stop decorative work
+   that would otherwise compete with scrolling and input. */
+@media (max-width: 900px), (update: slow) {
+  .header,
+  .section-stage,
+  .floating-contact-picker,
+  .custom-select-menu,
+  .support-chatbot-panel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .brand-mark,
+  .brand-mark::after,
+  .nav-status-dot,
+  .section-stage::after,
+  .page-note::after,
+  .footer-ribbon-track,
+  .footer-hours-light.is-open,
+  .support-chatbot-toggle::before,
+  .intro-float-item,
+  .hero-orbit,
+  .hero-card,
+  .hero-card img,
+  .process-apron-wrap,
+  .process-track::after,
+  .menu-pos-float,
+  .menu-pos-device,
+  .menu-pos-cell,
+  .menu-pos-live-dot,
+  .menu-price::after,
+  .careers-spotlight::after,
+  .reviews-lamp,
+  .reviews-lamp-light,
+  .review-card::before,
+  .review-stars {
+    animation: none !important;
+  }
+
+  .intro-float-item,
+  .hero-card img,
+  .menu-pos-float,
+  .reviews-lamp {
+    filter: none !important;
+  }
 }
 
 .fade-in .hero-content > *,

@@ -11,6 +11,7 @@ export function SiteHeader({
   isHeaderElevated,
   language,
   onRouteClick,
+  onRouteIntent,
   onLanguageChange,
   onToggleNav,
   logoImage,
@@ -22,13 +23,15 @@ export function SiteHeader({
           className="brand"
           href={getRouteHref("intro")}
           onClick={(event) => onRouteClick(event, "intro")}
+          onPointerEnter={() => onRouteIntent("intro")}
+          onFocus={() => onRouteIntent("intro")}
         >
           <span className="brand-mark">
             <img
               src={logoImage}
               alt={content.brand.logoAlt}
-              width="52"
-              height="52"
+              width="96"
+              height="96"
               decoding="async"
             />
           </span>
@@ -53,6 +56,8 @@ export function SiteHeader({
               tabIndex={isMobileViewport && !isNavOpen ? -1 : undefined}
               style={{ "--nav-item-index": index + 1 }}
               onClick={(event) => onRouteClick(event, route.key)}
+              onPointerEnter={() => onRouteIntent(route.key)}
+              onFocus={() => onRouteIntent(route.key)}
             >
               {content.navLabels[route.key]}
             </a>

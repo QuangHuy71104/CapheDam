@@ -10,22 +10,30 @@
 }
 
 .process-section .section-heading {
-  margin-top: clamp(22px, 3vw, 38px);
-  margin-bottom: clamp(52px, 5vw, 72px);
+  margin: 0;
 }
 
 .process-section .section-heading-body {
-  padding-right: clamp(214px, 23vw, 312px);
+  padding-right: 0;
 }
 
 /* ❌ bỏ shadow */
+.process-intro-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  margin-top: clamp(22px, 3vw, 38px);
+}
+
 .process-apron {
-  position: absolute;
-  top: clamp(14px, 1.9vw, 31px);
-  right: clamp(6px, 1.2vw, 18px);
-  z-index: 0;
+  display: flex;
+  width: 260px;
+  height: 420px;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: visible;
   pointer-events: none;
-  filter: none;
 }
 
 .process-apron .apron-wrap {
@@ -33,7 +41,7 @@
   position: relative;
   width: 260px;
   height: 420px;
-  transform-origin: 50% 12%;
+  transform-origin: 50% 0;
   animation: process-apron-float 6.6s ease-in-out infinite;
 }
 
@@ -232,7 +240,7 @@
   font-family: var(--font-display);
   font-size: 1.52rem;
   line-height: 0.96;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 
 .process-card p {
@@ -242,14 +250,18 @@
 
 /* responsive */
 @media (max-width: 1180px) {
+  .process-intro-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
   .process-section .section-stage {
     padding-top: clamp(32px, 5vw, 54px);
     padding-right: clamp(32px, 5vw, 54px);
   }
 
   .process-section .section-heading {
-    margin-top: 0;
-    margin-bottom: 40px;
+    margin: 0;
   }
 
   .process-section .section-heading-body {
@@ -257,10 +269,9 @@
   }
 
   .process-apron {
-    position: relative;
     display: flex;
-    justify-content: center;
-    margin: -10px 0 12px;
+    width: 100%;
+    height: 378px;
   }
 
   .process-apron .apron-wrap {
@@ -275,6 +286,16 @@
 }
 
 @media (max-width: 640px) {
+  .process-intro-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .process-apron {
+    width: 100%;
+    height: 304px;
+  }
+
   .process-apron .apron-wrap {
     --apron-scale: 0.72;
   }

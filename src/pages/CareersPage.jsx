@@ -1,6 +1,7 @@
 import { NonLaLamp } from "../components/common/NonLaLamp.jsx";
 import { BranchContactActions } from "../components/common/BranchContactActions.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import "../styles/pages/careers.css";
 
 export function CareersPage({ content, onGoToContact, onGoToProcess, storeStatus }) {
   const { careers } = content;

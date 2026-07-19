@@ -35,22 +35,30 @@ npm run preview
 
 ## Bat AI cho chatbot ho tro
 
-Chatbot hien tai da ho tro goi AI API (OpenAI-compatible) neu co cau hinh env.
+Chatbot goi Supabase Edge Function `customer-support-ai`. Function nay goi Gemini bang secret `GEMINI_API_KEY` tren Supabase, nen Gemini key khong nam trong frontend bundle.
 
-Them cac bien sau vao `.env.local`:
+Chay frontend:
 
 ```bash
-VITE_AI_API_KEY=<your_api_key>
-VITE_AI_MODEL=gpt-4o-mini
-VITE_AI_API_BASE_URL=https://api.openai.com/v1
-VITE_AI_REQUEST_TIMEOUT_MS=12000
+npm run dev
+```
+
+Frontend chi can cac bien Supabase public trong `.env.local`:
+
+```bash
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your_supabase_anon_or_publishable_key>
+VITE_SUPABASE_FUNCTION_NAME=customer-support-ai
+VITE_SUPABASE_FUNCTION_TIMEOUT_MS=12000
 ```
 
 Ghi chu:
 
-- Neu khong cau hinh cac bien tren, chatbot van hoat dong bang rule-based logic nhu truoc.
-- `VITE_AI_API_BASE_URL` co the doi sang endpoint OpenAI-compatible khac (OpenRouter, Groq, v.v.) neu can.
-- Bien bat dau bang `VITE_` se duoc expose ra client, vi vay khong nen dung production key co quyen cao.
+- Secret AI nam trong Supabase, set bang `supabase secrets set GEMINI_API_KEY=...`.
+- Model mac dinh trong function la `gemini-2.5-flash-lite`. Co the doi bang secret `GEMINI_MODEL`.
+- Khi deploy domain that, nen set them `ALLOWED_ORIGIN=https://tenmiencuaban.com` va `EXPECTED_PUBLISHABLE_KEY=<your_supabase_anon_or_publishable_key>`.
+- Chatbot van giu system prompt va JSON context cua Kapi: chi tra loi trong pham vi quan, menu, chi nhanh, giao nuoc, gio mo cua, tuyen dung, thong tin lien he; khong tu tao gia, khuyen mai, gio mo cua hay chi nhanh.
+- Dat `VITE_AI_DISABLED=true` neu muon tat AI va quay ve logic chatbot rule-based local.
 
 ## Ghi chú nội dung
 

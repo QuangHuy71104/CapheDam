@@ -7,6 +7,20 @@ function getMenuMonogram(name) {
     .join("");
 }
 
+function getOptimizedMenuImage(image) {
+  if (
+    !image?.startsWith("/images/menu/") ||
+    image.startsWith("/images/menu/generated/") ||
+    !image.endsWith(".jpg")
+  ) {
+    return image;
+  }
+
+  return image
+    .replace("/images/menu/", "/images/optimized/menu/")
+    .replace(/\.jpg$/, ".webp");
+}
+
 export function MenuItem({
   name,
   tag,
@@ -21,13 +35,23 @@ export function MenuItem({
 }) {
   const hasImage = Boolean(image);
   const monogram = getMenuMonogram(name);
+  const optimizedImage = getOptimizedMenuImage(image);
+  const isSquareImage = optimizedImage?.endsWith("/sua_tuoi_ca_phe.webp");
 
   return (
     <article className="menu-card" style={{ "--card-index": cardIndex }}>
       <div className="menu-media">
         {hasImage ? (
           <div className="menu-media-surface">
-            <img src={image} alt={imageAlt ?? name} loading="lazy" decoding="async" />
+            <img
+              src={optimizedImage}
+              alt={imageAlt ?? name}
+              width="640"
+              height={isSquareImage ? "640" : "853"}
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+            />
           </div>
         ) : (
           <div className="menu-media-surface">

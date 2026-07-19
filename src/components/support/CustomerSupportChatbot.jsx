@@ -3,16 +3,19 @@ import "./customer-support-chatbot.css";
 import {
   createCustomerSupportReply,
   createInitialCustomerSupportMessage,
+  detectCustomerSupportLanguage,
   getCustomerSupportChatbotCopy,
 } from "../../utils/customerSupportChatbot.js";
+import { getRouteHref } from "../../utils/navigation.js";
 import {
   isCustomerSupportAiConfigured,
+  resetCustomerSupportAiSession,
   requestCustomerSupportAiReply,
 } from "../../utils/customerSupportChatbotAi.js";
 
 const MAX_MESSAGES = 12;
-const AI_REPLY_DELAY_MS = 140;
 const LOCAL_REPLY_DELAY_MS = 60;
+const ASSISTANT_AVATAR_SRC = "/images/optimized/kapi-avatar-96.webp";
 
 function renderSparkIcon() {
   return (
@@ -61,20 +64,234 @@ function createUserMessage(text) {
   };
 }
 
-function createAssistantMessage(text) {
+function createAssistantMessage(text, actions = []) {
   return {
     role: "assistant",
     text,
-    actions: [],
+    actions,
   };
+}
+
+function createLinkAction(label, href, options = {}) {
+  if (!label || !href) {
+    return null;
+  }
+
+  return {
+    type: "link",
+    label,
+    href,
+    external: options.external ?? true,
+    routeKey: options.routeKey ?? null,
+  };
+}
+
+function dedupeActions(actions) {
+  const seen = new Set();
+
+  return actions.filter((action) => {
+    if (!action?.label) {
+      return false;
+    }
+
+    const identity = [
+      action.type,
+      action.label,
+      action.href ?? "",
+      action.routeKey ?? "",
+      action.prompt ?? "",
+      action.pickerMode ?? "",
+    ].join("|");
+
+    if (seen.has(identity)) {
+      return false;
+    }
+
+    seen.add(identity);
+    return true;
+  });
+}
+
+function createDefaultAiActions(copy) {
+  return dedupeActions([
+    createLinkAction(copy.actions.viewMenu, getRouteHref("menu"), {
+      external: false,
+      routeKey: "menu",
+    }),
+    createLinkAction(copy.actions.viewStore, getRouteHref("store"), {
+      external: false,
+      routeKey: "store",
+    }),
+    createLinkAction(copy.actions.viewContact, getRouteHref("contact"), {
+      external: false,
+      routeKey: "contact",
+    }),
+  ]).slice(0, 3);
+}
+
+function buildAiReplyActions({
+  content,
+  copy,
+  language,
+  message,
+  storeContent,
+  storeStatus,
+}) {
+  let localReply;
+
+  try {
+    localReply = createCustomerSupportReply({
+      content,
+      language,
+      message,
+      storeContent,
+      storeStatus,
+    });
+  } catch {
+    return createDefaultAiActions(copy);
+  }
+
+  const linkActions = dedupeActions(
+    (Array.isArray(localReply?.actions) ? localReply.actions : [])
+      .map((action) => {
+        if (action?.type === "route" && action.routeKey) {
+          return createLinkAction(action.label, getRouteHref(action.routeKey), {
+            external: false,
+            routeKey: action.routeKey,
+          });
+        }
+
+        if (action?.type === "link" && action.href) {
+          return createLinkAction(action.label, action.href, {
+            external: action.external !== false,
+          });
+        }
+
+        if (action?.type === "contactPicker" && action.pickerMode) {
+          return {
+            type: "contactPicker",
+            label: action.label,
+            pickerMode: action.pickerMode,
+          };
+        }
+
+        return null;
+      })
+      .filter(Boolean)
+  );
+
+  if (linkActions.length > 0) {
+    return linkActions.slice(0, 3);
+  }
+
+  return createDefaultAiActions(copy);
+}
+
+function localizeAiActions(actions, labels) {
+  if (!labels || typeof labels !== "object") {
+    return actions;
+  }
+
+  const getLabelKey = (action) => {
+    if (action?.type === "contactPicker") {
+      return action.pickerMode?.includes("zalo")
+        ? "chooseZaloBranch"
+        : action.pickerMode?.includes("call")
+          ? "chooseCallBranch"
+          : null;
+    }
+
+    if (action?.routeKey === "store") return "viewStore";
+    if (action?.routeKey === "menu") return "viewMenu";
+    if (action?.routeKey === "contact") return "viewContact";
+    if (action?.routeKey === "careers") return "viewCareers";
+
+    if (action?.type === "link" && /shopee/i.test(action.href ?? "")) {
+      return "orderOnline";
+    }
+
+    return null;
+  };
+
+  return actions.map((action) => {
+    const labelKey = getLabelKey(action);
+    const localizedLabel = labelKey ? String(labels[labelKey] ?? "").trim() : "";
+
+    return localizedLabel ? { ...action, label: localizedLabel } : action;
+  });
+}
+
+function renderRichText(text) {
+  const normalizedText = typeof text === "string" ? text : "";
+  const lines = normalizedText.split("\n");
+  const linkPattern = /(https?:\/\/[^\s]+|tel:[^\s]+)/g;
+
+  return lines.map((line, lineIndex) => {
+    const parts = line.split(linkPattern);
+
+    return (
+      <span key={`line-${lineIndex}`}>
+        {parts.map((part, partIndex) => {
+          if (!part) {
+            return null;
+          }
+
+          if (/^(https?:\/\/|tel:)/i.test(part)) {
+            const isPhoneLink = part.startsWith("tel:");
+
+            return (
+              <a
+                key={`part-${lineIndex}-${partIndex}`}
+                className="support-chatbot-inline-link"
+                href={part}
+                target={isPhoneLink ? undefined : "_blank"}
+                rel={isPhoneLink ? undefined : "noreferrer noopener"}
+              >
+                {part}
+              </a>
+            );
+          }
+
+          return <span key={`part-${lineIndex}-${partIndex}`}>{part}</span>;
+        })}
+        {lineIndex < lines.length - 1 ? <br /> : null}
+      </span>
+    );
+  });
+}
+
+function ensureReplyHasInlineLink(text, actions) {
+  const normalizedText = typeof text === "string" ? text.trim() : "";
+
+  if (/https?:\/\/|tel:/i.test(normalizedText)) {
+    return normalizedText;
+  }
+
+  const actionLinks = dedupeActions(
+    (Array.isArray(actions) ? actions : []).filter(
+      (action) => action?.type === "link" && action?.href
+    )
+  )
+    .map((action) => action.href)
+    .slice(0, 2);
+
+  if (actionLinks.length === 0) {
+    return normalizedText;
+  }
+
+  return [normalizedText, ...actionLinks].filter(Boolean).join("\n");
 }
 
 export function CustomerSupportChatbot({
   content,
+  contentByLanguage,
   hidden = false,
+  initiallyOpen = false,
   language = "vi",
   onNavigate,
+  onOpenContactRail,
   storeContent,
+  storeContentByLanguage,
   storeStatus,
 }) {
   const copy = useMemo(() => getCustomerSupportChatbotCopy(language), [language]);
@@ -96,9 +313,10 @@ export function CustomerSupportChatbot({
     };
   };
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(() => initiallyOpen);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [isAssistantAvatarBroken, setIsAssistantAvatarBroken] = useState(false);
   const [messages, setMessages] = useState(() => [
     {
       id: "support-chat-message-1",
@@ -129,14 +347,19 @@ export function CustomerSupportChatbot({
   }, [isTyping, messages]);
 
   useEffect(
-    () => () => {
-      isMountedRef.current = false;
+    () => {
+      isMountedRef.current = true;
 
-      if (timeoutRef.current) {
-        window.clearTimeout(timeoutRef.current);
-      }
+      return () => {
+        isMountedRef.current = false;
 
-      aiAbortRef.current?.abort();
+        if (timeoutRef.current) {
+          window.clearTimeout(timeoutRef.current);
+        }
+
+        aiAbortRef.current?.abort();
+        resetCustomerSupportAiSession();
+      };
     },
     []
   );
@@ -166,6 +389,50 @@ export function CustomerSupportChatbot({
       aiAbortRef.current.abort();
       aiAbortRef.current = null;
     }
+
+    resetCustomerSupportAiSession();
+  };
+
+  const appendReply = (requestId, reply) => {
+    if (!isMountedRef.current || requestId !== requestIdRef.current) {
+      return null;
+    }
+
+    const messageWithId = createMessageWithId(reply);
+
+    setMessages((currentMessages) =>
+      clampMessages([...currentMessages, messageWithId])
+    );
+    setIsTyping(false);
+    return messageWithId.id;
+  };
+
+  const queueLocalReply = (requestId, reply) => {
+    timeoutRef.current = window.setTimeout(() => {
+      appendReply(requestId, reply);
+      timeoutRef.current = null;
+    }, LOCAL_REPLY_DELAY_MS);
+  };
+
+  const createLocalFallbackReply = ({
+    message,
+    replyContent,
+    replyCopy,
+    replyLanguage,
+    replyStoreContent,
+  }) => {
+    try {
+      return createCustomerSupportReply({
+        content: replyContent,
+        language: replyLanguage,
+        message,
+        storeContent: replyStoreContent,
+        storeStatus,
+      });
+    } catch (error) {
+      console.error("Customer support local reply failed; using generic fallback.", error);
+      return createAssistantMessage(replyCopy.fallback);
+    }
   };
 
   const sendMessage = (nextMessage) => {
@@ -174,6 +441,20 @@ export function CustomerSupportChatbot({
     if (!trimmedMessage || isTyping) {
       return;
     }
+
+    const replyLanguage = detectCustomerSupportLanguage(trimmedMessage, language);
+    const replyContent = contentByLanguage?.[replyLanguage] ?? content;
+    const replyStoreContent = storeContentByLanguage?.[replyLanguage] ?? storeContent;
+    const replyCopy = getCustomerSupportChatbotCopy(
+      replyLanguage === "auto" ? language : replyLanguage
+    );
+    const localFallbackRequest = {
+      message: trimmedMessage,
+      replyContent,
+      replyCopy,
+      replyLanguage,
+      replyStoreContent,
+    };
 
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
@@ -186,6 +467,7 @@ export function CustomerSupportChatbot({
 
     if (timeoutRef.current) {
       window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
 
     if (aiAbortRef.current) {
@@ -193,63 +475,58 @@ export function CustomerSupportChatbot({
       aiAbortRef.current = null;
     }
 
-    const replyDelayMs = isAiConfigured ? AI_REPLY_DELAY_MS : LOCAL_REPLY_DELAY_MS;
+    if (!isAiConfigured) {
+      queueLocalReply(requestId, createLocalFallbackReply(localFallbackRequest));
+      return;
+    }
 
-    timeoutRef.current = window.setTimeout(async () => {
-      let reply = null;
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
 
-      if (isAiConfigured) {
-        const controller = new AbortController();
-        aiAbortRef.current = controller;
-
-        try {
-          const aiReply = await requestCustomerSupportAiReply({
-            content,
-            language,
-            message: trimmedMessage,
-            storeContent,
-            storeStatus,
-            signal: controller.signal,
-          });
-
-          if (aiReply) {
-            reply = createAssistantMessage(aiReply);
-          }
-        } catch (error) {
-          if (error?.name !== "AbortError") {
-            console.warn(
-              "Customer support AI request failed; using local chatbot logic.",
-              error
-            );
-          }
-        } finally {
-          if (aiAbortRef.current === controller) {
-            aiAbortRef.current = null;
-          }
-        }
-      }
-
-      if (!reply) {
-        reply = createCustomerSupportReply({
-          content,
-          language,
+    void (async () => {
+      try {
+        const aiActions = buildAiReplyActions({
+          content: replyContent,
+          copy: replyCopy,
+          language: replyLanguage,
           message: trimmedMessage,
-          storeContent,
+          storeContent: replyStoreContent,
           storeStatus,
         });
-      }
+        const aiReply = await requestCustomerSupportAiReply({
+          content: replyContent,
+          language: replyLanguage,
+          message: trimmedMessage,
+          storeContent: replyStoreContent,
+          storeStatus,
+          signal: controller.signal,
+        });
 
-      if (!isMountedRef.current || requestId !== requestIdRef.current) {
-        timeoutRef.current = null;
-        return;
-      }
+        if (aiReply?.text) {
+          const localizedActions = localizeAiActions(
+            aiActions,
+            aiReply.actionLabels
+          );
+          appendReply(requestId, {
+            ...createAssistantMessage(
+              ensureReplyHasInlineLink(aiReply.text, localizedActions)
+            ),
+            actions: localizedActions,
+          });
+        }
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          return;
+        }
 
-      setMessages((currentMessages) =>
-        clampMessages([...currentMessages, createMessageWithId(reply)])
-      );
-      setIsTyping(false);
-      timeoutRef.current = null;
-    }, replyDelayMs);
+        console.warn("Customer support AI request failed.", error);
+        appendReply(requestId, createLocalFallbackReply(localFallbackRequest));
+      } finally {
+        if (aiAbortRef.current === controller) {
+          aiAbortRef.current = null;
+        }
+      }
+    })();
   };
 
   const handleSubmit = (event) => {
@@ -270,7 +547,35 @@ export function CustomerSupportChatbot({
     if (action.type === "route") {
       setIsOpen(false);
       onNavigate?.(action.routeKey);
+      return;
     }
+
+    if (action.type === "contactPicker" && action.pickerMode) {
+      setIsOpen(false);
+      onOpenContactRail?.(action.pickerMode);
+    }
+  };
+
+  const handleLinkActionClick = (event, action) => {
+    if (!action) {
+      return;
+    }
+
+    if (
+      action.routeKey &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      setIsOpen(false);
+      onNavigate?.(action.routeKey);
+      return;
+    }
+
+    setIsOpen(false);
   };
 
   const renderAction = (action) => {
@@ -282,7 +587,7 @@ export function CustomerSupportChatbot({
           href={action.href}
           target={action.external ? "_blank" : undefined}
           rel={action.external ? "noreferrer noopener" : undefined}
-          onClick={() => setIsOpen(false)}
+          onClick={(event) => handleLinkActionClick(event, action)}
         >
           {action.label}
         </a>
@@ -293,13 +598,33 @@ export function CustomerSupportChatbot({
       <button
         type="button"
         key={`${action.type}-${action.label}`}
-        className={`support-chatbot-chip${action.type === "route" ? " is-route" : ""}`}
+        className={`support-chatbot-chip${
+          action.type === "route" || action.type === "contactPicker" ? " is-route" : ""
+        }`}
         onClick={() => handleActionClick(action)}
       >
         {action.label}
       </button>
     );
   };
+
+  const renderAssistantAvatar = (className) => (
+    <span className={`support-chatbot-avatar ${className}`.trim()} aria-hidden="true">
+      {isAssistantAvatarBroken ? (
+        <span className="support-chatbot-avatar-fallback">{renderSparkIcon()}</span>
+      ) : (
+        <img
+          src={ASSISTANT_AVATAR_SRC}
+          alt=""
+          width="96"
+          height="96"
+          loading="lazy"
+          decoding="async"
+          onError={() => setIsAssistantAvatarBroken(true)}
+        />
+      )}
+    </span>
+  );
 
   return (
     <aside
@@ -308,7 +633,9 @@ export function CustomerSupportChatbot({
     >
       {isOpen ? (
         <section
-          className="support-chatbot-panel"
+          className={`support-chatbot-panel${
+            !storeStatus.isOpen && copy.note ? " has-note" : ""
+          }`}
           id="support-chatbot-panel"
           role="dialog"
           aria-modal="false"
@@ -316,9 +643,16 @@ export function CustomerSupportChatbot({
         >
           <header className="support-chatbot-head">
             <div className="support-chatbot-head-copy">
-              <span className="support-chatbot-kicker">{copy.badge}</span>
-              <h2>{copy.title}</h2>
-              <p>{copy.subtitle}</p>
+              <div className="support-chatbot-head-profile">
+                {renderAssistantAvatar("support-chatbot-avatar-head")}
+                <div className="support-chatbot-head-profile-copy">
+                  {copy.badge ? (
+                    <span className="support-chatbot-kicker">{copy.badge}</span>
+                  ) : null}
+                  <h2>{copy.title}</h2>
+                </div>
+              </div>
+              {copy.subtitle ? <p>{copy.subtitle}</p> : null}
             </div>
 
             <div className="support-chatbot-head-actions">
@@ -344,16 +678,9 @@ export function CustomerSupportChatbot({
             </div>
           </header>
 
-          <div className="support-chatbot-panel-meta">
-            <span
-              className={`support-chatbot-store-state ${
-                storeStatus.isOpen ? "is-open" : "is-closed"
-              }`}
-            >
-              {storeStatus.isOpen ? copy.statusOpen : copy.statusClosed}
-            </span>
-            <span className="support-chatbot-store-hours">{storeStatus.hours}</span>
-          </div>
+          {!storeStatus.isOpen && copy.note ? (
+            <p className="support-chatbot-note">{copy.note}</p>
+          ) : null}
 
           <div className="support-chatbot-messages" ref={messagesRef} role="log" aria-live="polite">
             {messages.map((message) => (
@@ -362,7 +689,7 @@ export function CustomerSupportChatbot({
                 className={`support-chatbot-message is-${message.role}`}
               >
                 <div className="support-chatbot-bubble">
-                  <p>{message.text}</p>
+                  <p>{renderRichText(message.text)}</p>
                 </div>
 
                 {message.role === "assistant" && message.actions?.length ? (
@@ -424,10 +751,10 @@ export function CustomerSupportChatbot({
         aria-expanded={isOpen}
         aria-label={isOpen ? copy.closeLabel : copy.openLabel}
       >
-        <span className="support-chatbot-toggle-icon">{renderSparkIcon()}</span>
+        {renderAssistantAvatar("support-chatbot-avatar-toggle")}
         <span className="support-chatbot-toggle-copy">
           <strong>{copy.toggleLabel}</strong>
-          <span>{copy.badge}</span>
+          {copy.badge ? <span>{copy.badge}</span> : null}
         </span>
       </button>
     </aside>

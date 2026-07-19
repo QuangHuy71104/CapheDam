@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function renderPhoneIcon() {
   return (
@@ -17,9 +17,50 @@ function renderArrowUpIcon() {
   );
 }
 
-function renderPickerKindIcon(kind) {
-  if (kind === "zalo") {
-    return <img className="floating-contact-asset" src="/images/ui/zalo.png" alt="" />;
+function renderMoreIcon() {
+  return (
+    <svg
+      className="floating-contact-vector"
+      viewBox="0 0 24 24"
+      focusable="false"
+      aria-hidden="true"
+    >
+      <circle cx="5" cy="12" r="1.4" />
+      <circle cx="12" cy="12" r="1.4" />
+      <circle cx="19" cy="12" r="1.4" />
+    </svg>
+  );
+}
+
+function renderCloseIcon() {
+  return (
+    <svg className="floating-contact-close-vector" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+      <path d="m7 7 10 10" />
+      <path d="m17 7-10 10" />
+    </svg>
+  );
+}
+
+function getPickerChannel(mode) {
+  return String(mode ?? "").includes("zalo") ? "zalo" : "call";
+}
+
+function isRecruitmentPickerMode(mode) {
+  return String(mode ?? "").startsWith("recruitment-");
+}
+
+function renderPickerKindIcon(mode) {
+  if (getPickerChannel(mode) === "zalo") {
+    return (
+      <img
+        className="floating-contact-asset"
+        src="/images/optimized/zalo-96.webp"
+        alt=""
+        width="96"
+        height="96"
+        decoding="async"
+      />
+    );
   }
 
   return renderPhoneIcon();
@@ -31,7 +72,16 @@ function isSvgLabel(value) {
 
 function renderFacebookIcon(social) {
   if (social?.iconSrc) {
-    return <img className="floating-contact-asset" src={social.iconSrc} alt="" />;
+    return (
+      <img
+        className="floating-contact-asset"
+        src={social.iconSrc}
+        alt=""
+        width="32"
+        height="32"
+        decoding="async"
+      />
+    );
   }
 
   if (isSvgLabel(social?.shortLabel)) {
@@ -55,6 +105,66 @@ function parseContactValue(value) {
     phoneDigits: phoneValue.replace(/[^+\d]/g, ""),
     zaloDigits: phoneValue.replace(/\D/g, ""),
   };
+}
+
+function buildBranchChoices(contact, labels) {
+  const fallbackContact = parseContactValue(contact?.branchContactDefaultPhone);
+  const branches = Array.isArray(contact?.branches) ? contact.branches : [];
+  const options = branches
+    .map((branch, index) => {
+      const preferredValue =
+        branch?.contactPhone ?? branch?.contactZalo ?? fallbackContact.phoneValue;
+      const branchContact = parseContactValue(preferredValue);
+
+      if (!branchContact.phoneDigits && !branchContact.zaloDigits) {
+        return null;
+      }
+
+      const branchMeta = [branch?.area, branch?.locality].filter(Boolean).join(" | ");
+      const displayName = branch?.name || `${labels.branchFallback} ${index + 1}`;
+      const displayPhone = branchContact.phoneValue || fallbackContact.phoneValue;
+
+      return {
+        key: `branch-${displayName}-${index}`,
+        name: displayName,
+        meta: branchMeta,
+        phoneText: displayPhone ? `${labels.phonePrefix}: ${displayPhone}` : "",
+        contactText: "",
+        callHref: branchContact.phoneDigits ? `tel:${branchContact.phoneDigits}` : "",
+        zaloHref: branchContact.zaloDigits ? `https://zalo.me/${branchContact.zaloDigits}` : "",
+      };
+    })
+    .filter(Boolean);
+
+  return options;
+}
+
+function buildRecruitmentChoices(careers, labels) {
+  const hiringBranches = Array.isArray(careers?.hiringBranches) ? careers.hiringBranches : [];
+
+  return hiringBranches
+    .map((branch, index) => {
+      const recruiterPhone = parseContactValue(branch?.contact?.phone);
+
+      if (!recruiterPhone.phoneDigits && !recruiterPhone.zaloDigits) {
+        return null;
+      }
+
+      return {
+        key: `recruitment-${branch?.name ?? "branch"}-${index}`,
+        name: branch?.name || `${labels.branchFallback} ${index + 1}`,
+        meta: branch?.area ?? "",
+        contactText: branch?.contact?.name
+          ? `${labels.recruiterPrefix}: ${branch.contact.name}`
+          : "",
+        phoneText: recruiterPhone.phoneValue
+          ? `${labels.phonePrefix}: ${recruiterPhone.phoneValue}`
+          : "",
+        callHref: recruiterPhone.phoneDigits ? `tel:${recruiterPhone.phoneDigits}` : "",
+        zaloHref: recruiterPhone.zaloDigits ? `https://zalo.me/${recruiterPhone.zaloDigits}` : "",
+      };
+    })
+    .filter(Boolean);
 }
 
 function FloatingAction({ action }) {
@@ -101,126 +211,93 @@ function FloatingAction({ action }) {
 }
 
 export function FloatingContactRail({
+  careers,
   contact,
   footerSocials = [],
   hidden = false,
+  initialPickerMode = null,
   language = "vi",
   storeStatus,
 }) {
-  const [pickerKind, setPickerKind] = useState(null);
+  const [pickerMode, setPickerMode] = useState(() => initialPickerMode);
+  const [isMobileActionsOpen, setIsMobileActionsOpen] = useState(false);
   const railRef = useRef(null);
   const pickerId = "floating-contact-picker";
   const facebookSocial =
     footerSocials.find((social) => /facebook/i.test(social.label ?? "")) ?? footerSocials[0];
-  const labels = useMemo(
-    () =>
-      language === "vi"
-        ? {
-            rail: "Liên hệ nhanh",
-            zalo: "Nhắn Zalo",
-            call: "Gọi quán",
-            facebook: facebookSocial?.label ?? "Facebook",
-            top: "Lên đầu trang",
-            pickerZaloTitle: "Chọn chi nhánh để nhắn Zalo",
-            pickerCallTitle: "Chọn chi nhánh để gọi điện",
-            pickerClose: "Đóng danh sách",
-            pickerEmpty: "Hiện chưa có thông tin liên hệ phù hợp.",
-            closedTitle: "Đã hết giờ làm việc",
-            closedDescription:
-              "Quán tạm ngưng hỗ trợ nhắn Zalo và gọi điện ngoài khung hoạt động.",
-            closedHoursPrefix: "Khung giờ hỗ trợ",
-            hotline: contact?.hotlineLabel ?? "Đường dây nóng (anh Đạm)",
-            branchFallback: "Chi nhánh",
-            phonePrefix: "Số",
-          }
-        : {
-            rail: "Quick actions",
-            zalo: "Zalo",
-            call: "Call store",
-            facebook: facebookSocial?.label ?? "Facebook",
-            top: "Back to top",
-            pickerZaloTitle: "Choose a branch for Zalo",
-            pickerCallTitle: "Choose a branch to call",
-            pickerClose: "Close list",
-            pickerEmpty: "No matching contact information yet.",
-            closedTitle: "Outside working hours",
-            closedDescription:
-              "Zalo messaging and phone calls are unavailable outside store hours.",
-            closedHoursPrefix: "Support hours",
-            hotline: contact?.hotlineLabel ?? "Hotline (Mr. Dam)",
-            branchFallback: "Branch",
-            phonePrefix: "Phone",
-          },
-    [contact?.hotlineLabel, facebookSocial?.label, language]
-  );
-
-  const branchChoices = useMemo(() => {
-    const fallbackContact = parseContactValue(contact?.branchContactDefaultPhone);
-    const branches = Array.isArray(contact?.branches) ? contact.branches : [];
-    const options = branches
-      .map((branch, index) => {
-        const preferredValue =
-          branch?.contactPhone ?? branch?.contactZalo ?? fallbackContact.phoneValue;
-        const branchContact = parseContactValue(preferredValue);
-
-        if (!branchContact.phoneDigits && !branchContact.zaloDigits) {
-          return null;
+  const labels =
+    language === "vi"
+      ? {
+          rail: "Liên hệ nhanh",
+          zalo: "Nhắn Zalo",
+          call: "Gọi quán",
+          facebook: facebookSocial?.label ?? "Facebook",
+          top: "Lên đầu trang",
+          openActions: "Mở thao tác nhanh",
+          closeActions: "Đóng thao tác nhanh",
+          pickerZaloTitle: "Chọn chi nhánh để nhắn Zalo",
+          pickerCallTitle: "Chọn chi nhánh để gọi điện",
+          pickerRecruitmentZaloTitle: "Chọn chi nhánh đang tuyển để nhắn Zalo",
+          pickerRecruitmentCallTitle: "Chọn chi nhánh đang tuyển để gọi điện",
+          pickerClose: "Đóng danh sách",
+          pickerEmpty: "Hiện chưa có thông tin liên hệ phù hợp.",
+          closedTitle: "Đã hết giờ làm việc",
+          closedDescription:
+            "Quán tạm ngưng hỗ trợ nhắn Zalo và gọi điện ngoài khung hoạt động.",
+          closedHoursPrefix: "Khung giờ hỗ trợ",
+          branchFallback: "Chi nhánh",
+          recruiterPrefix: "Người phụ trách",
+          phonePrefix: "Số",
         }
-
-        const branchMeta = [branch?.area, branch?.locality].filter(Boolean).join(" | ");
-        const displayName = branch?.name || `${labels.branchFallback} ${index + 1}`;
-        const displayPhone = branchContact.phoneValue || fallbackContact.phoneValue;
-
-        return {
-          key: `branch-${displayName}-${index}`,
-          name: displayName,
-          meta: branchMeta,
-          phoneText: displayPhone ? `${labels.phonePrefix}: ${displayPhone}` : "",
-          callHref: branchContact.phoneDigits ? `tel:${branchContact.phoneDigits}` : "",
-          zaloHref: branchContact.zaloDigits ? `https://zalo.me/${branchContact.zaloDigits}` : "",
+      : {
+          rail: "Quick actions",
+          zalo: "Zalo",
+          call: "Call store",
+          facebook: facebookSocial?.label ?? "Facebook",
+          top: "Back to top",
+          openActions: "Open quick actions",
+          closeActions: "Close quick actions",
+          pickerZaloTitle: "Choose a branch for Zalo",
+          pickerCallTitle: "Choose a branch to call",
+          pickerRecruitmentZaloTitle: "Choose a hiring branch for Zalo",
+          pickerRecruitmentCallTitle: "Choose a hiring branch to call",
+          pickerClose: "Close list",
+          pickerEmpty: "No matching contact information yet.",
+          closedTitle: "Outside working hours",
+          closedDescription:
+            "Zalo messaging and phone calls are unavailable outside store hours.",
+          closedHoursPrefix: "Support hours",
+          branchFallback: "Branch",
+          recruiterPrefix: "Recruiter",
+          phonePrefix: "Phone",
         };
-      })
-      .filter(Boolean);
 
-    const hotlineContact = parseContactValue(contact?.hotlinePhone ?? fallbackContact.phoneValue);
-
-    if (hotlineContact.phoneDigits || hotlineContact.zaloDigits) {
-      options.push({
-        key: "hotline",
-        name: labels.hotline,
-        meta: "",
-        phoneText: hotlineContact.phoneValue ? `${labels.phonePrefix}: ${hotlineContact.phoneValue}` : "",
-        callHref: hotlineContact.phoneDigits ? `tel:${hotlineContact.phoneDigits}` : "",
-        zaloHref: hotlineContact.zaloDigits ? `https://zalo.me/${hotlineContact.zaloDigits}` : "",
-      });
-    }
-
-    return options;
-  }, [
-    contact?.branchContactDefaultPhone,
-    contact?.branches,
-    contact?.hotlinePhone,
-    labels.branchFallback,
-    labels.hotline,
-    labels.phonePrefix,
-  ]);
-
+  const branchChoices = buildBranchChoices(contact, labels);
+  const recruitmentChoices = buildRecruitmentChoices(careers, labels);
   const canPickZalo = branchChoices.some((choice) => Boolean(choice.zaloHref));
   const canPickCall = branchChoices.some((choice) => Boolean(choice.callHref));
-
-  const pickerOptions =
-    pickerKind === "zalo"
-      ? branchChoices.filter((choice) => Boolean(choice.zaloHref))
-      : branchChoices.filter((choice) => Boolean(choice.callHref));
-  const isStoreClosed = storeStatus?.isOpen === false;
-  const supportHours = storeStatus?.hours ?? "5:30 - 17:00";
-
-  const pickerTitle = pickerKind === "zalo" ? labels.pickerZaloTitle : labels.pickerCallTitle;
+  const pickerChannel = getPickerChannel(pickerMode);
+  const isRecruitmentMode = isRecruitmentPickerMode(pickerMode);
+  const pickerOptions = (
+    isRecruitmentMode ? recruitmentChoices : branchChoices
+  ).filter((choice) =>
+    pickerChannel === "zalo" ? Boolean(choice.zaloHref) : Boolean(choice.callHref)
+  );
+  const respectsStoreHours = !isRecruitmentMode;
+  const isStoreClosed = respectsStoreHours && storeStatus?.isOpen === false;
+  const supportHours = storeStatus?.hours ?? "6:00 - 17:00";
+  const pickerTitle = isRecruitmentMode
+    ? pickerChannel === "zalo"
+      ? labels.pickerRecruitmentZaloTitle
+      : labels.pickerRecruitmentCallTitle
+    : pickerChannel === "zalo"
+      ? labels.pickerZaloTitle
+      : labels.pickerCallTitle;
   const pickerDialogLabel = isStoreClosed ? labels.closedTitle : pickerTitle;
-  const pickerKindLabel = pickerKind === "zalo" ? labels.zalo : labels.call;
+  const pickerKindLabel = pickerChannel === "zalo" ? labels.zalo : labels.call;
 
   useEffect(() => {
-    if (!pickerKind) {
+    if (!pickerMode || hidden) {
       return undefined;
     }
 
@@ -229,12 +306,12 @@ export function FloatingContactRail({
         return;
       }
 
-      setPickerKind(null);
+      setPickerMode(null);
     };
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setPickerKind(null);
+        setPickerMode(null);
       }
     };
 
@@ -245,16 +322,37 @@ export function FloatingContactRail({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [pickerKind]);
+  }, [hidden, pickerMode]);
 
   useEffect(() => {
-    if (hidden) {
-      setPickerKind(null);
+    if (!isMobileActionsOpen || hidden) {
+      return undefined;
     }
-  }, [hidden]);
 
-  const togglePicker = (nextKind) => {
-    setPickerKind((currentKind) => (currentKind === nextKind ? null : nextKind));
+    const handlePointerDown = (event) => {
+      if (!railRef.current?.contains(event.target)) {
+        setIsMobileActionsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsMobileActionsOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [hidden, isMobileActionsOpen]);
+
+  const togglePicker = (nextMode) => {
+    setIsMobileActionsOpen(false);
+    setPickerMode((currentMode) => (currentMode === nextMode ? null : nextMode));
   };
 
   const actions = [
@@ -272,10 +370,19 @@ export function FloatingContactRail({
       ? {
           kind: "button",
           className: "is-zalo",
-          icon: <img className="floating-contact-asset" src="/images/ui/zalo.png" alt="" />,
+          icon: (
+            <img
+              className="floating-contact-asset"
+              src="/images/optimized/zalo-96.webp"
+              alt=""
+              width="96"
+              height="96"
+              decoding="async"
+            />
+          ),
           label: labels.zalo,
           controls: pickerId,
-          expanded: pickerKind === "zalo",
+          expanded: pickerMode === "zalo",
           onClick: () => togglePicker("zalo"),
         }
       : null,
@@ -286,7 +393,7 @@ export function FloatingContactRail({
           icon: renderPhoneIcon(),
           label: labels.call,
           controls: pickerId,
-          expanded: pickerKind === "call",
+          expanded: pickerMode === "call",
           onClick: () => togglePicker("call"),
         }
       : null,
@@ -296,7 +403,8 @@ export function FloatingContactRail({
       icon: renderArrowUpIcon(),
       label: labels.top,
       onClick: () => {
-        setPickerKind(null);
+        setIsMobileActionsOpen(false);
+        setPickerMode(null);
         window.scrollTo({ top: 0, behavior: "smooth" });
       },
     },
@@ -309,12 +417,14 @@ export function FloatingContactRail({
   return (
     <aside
       ref={railRef}
-      className={`floating-contact-rail${hidden ? " is-hidden" : ""}`}
+      className={`floating-contact-rail${hidden ? " is-hidden" : ""}${
+        isMobileActionsOpen ? " is-mobile-expanded" : ""
+      }`}
       aria-label={labels.rail}
     >
-      {pickerKind ? (
+      {pickerMode && !hidden ? (
         <section
-          className={`floating-contact-picker is-${pickerKind}`}
+          className={`floating-contact-picker is-${pickerChannel}`}
           id={pickerId}
           role="dialog"
           aria-modal="false"
@@ -322,8 +432,10 @@ export function FloatingContactRail({
         >
           <header className="floating-contact-picker-head">
             <div className="floating-contact-picker-head-main">
-              <span className={`floating-contact-picker-kind is-${pickerKind}`} aria-hidden="true">
-                <span className="floating-contact-picker-kind-icon">{renderPickerKindIcon(pickerKind)}</span>
+              <span className={`floating-contact-picker-kind is-${pickerChannel}`} aria-hidden="true">
+                <span className="floating-contact-picker-kind-icon">
+                  {renderPickerKindIcon(pickerMode)}
+                </span>
                 <span>{pickerKindLabel}</span>
               </span>
               {!isStoreClosed ? <h3 className="floating-contact-picker-title">{pickerTitle}</h3> : null}
@@ -331,10 +443,10 @@ export function FloatingContactRail({
             <button
               type="button"
               className="floating-contact-picker-close"
-              onClick={() => setPickerKind(null)}
+              onClick={() => setPickerMode(null)}
               aria-label={labels.pickerClose}
             >
-              x
+              {renderCloseIcon()}
             </button>
           </header>
 
@@ -350,8 +462,8 @@ export function FloatingContactRail({
           ) : pickerOptions.length > 0 ? (
             <ul className="floating-contact-picker-list">
               {pickerOptions.map((option) => {
-                const targetHref = pickerKind === "zalo" ? option.zaloHref : option.callHref;
-                const isExternal = pickerKind === "zalo";
+                const targetHref = pickerChannel === "zalo" ? option.zaloHref : option.callHref;
+                const isExternal = pickerChannel === "zalo";
 
                 return (
                   <li key={option.key}>
@@ -360,14 +472,15 @@ export function FloatingContactRail({
                       href={targetHref}
                       target={isExternal ? "_blank" : undefined}
                       rel={isExternal ? "noreferrer noopener" : undefined}
-                      onClick={() => setPickerKind(null)}
+                      onClick={() => setPickerMode(null)}
                     >
                       <span className="floating-contact-picker-item-kind" aria-hidden="true">
-                        {renderPickerKindIcon(pickerKind)}
+                        {renderPickerKindIcon(pickerMode)}
                       </span>
                       <span className="floating-contact-picker-item-copy">
                         <strong>{option.name}</strong>
                         {option.meta ? <span>{option.meta}</span> : null}
+                        {option.contactText ? <span>{option.contactText}</span> : null}
                         {option.phoneText ? <em>{option.phoneText}</em> : null}
                       </span>
                     </a>
@@ -382,9 +495,39 @@ export function FloatingContactRail({
       ) : null}
 
       <div className="floating-contact-shell">
-        {actions.map((action) => (
-          <FloatingAction action={action} key={`${action.kind}-${action.className}`} />
-        ))}
+        <div
+          id="floating-contact-actions"
+          className="floating-contact-actions"
+        >
+          {actions.map((action) => {
+            const actionWithCollapse = {
+              ...action,
+              onClick: (event) => {
+                action.onClick?.(event);
+                setIsMobileActionsOpen(false);
+              },
+            };
+
+            return (
+              <FloatingAction
+                action={actionWithCollapse}
+                key={`${action.kind}-${action.className}`}
+              />
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className="floating-contact-mobile-toggle"
+          aria-expanded={isMobileActionsOpen}
+          aria-controls="floating-contact-actions"
+          aria-label={isMobileActionsOpen ? labels.closeActions : labels.openActions}
+          title={isMobileActionsOpen ? labels.closeActions : labels.openActions}
+          onClick={() => setIsMobileActionsOpen((current) => !current)}
+        >
+          {renderMoreIcon()}
+        </button>
       </div>
     </aside>
   );

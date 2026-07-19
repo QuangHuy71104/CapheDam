@@ -3,6 +3,7 @@ import { FloatingPosMockup } from "../components/common/FloatingPosMockup.jsx";
 import { MenuItem } from "../components/common/MenuItem.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
 import { getRouteHref } from "../utils/navigation.js";
+import "../styles/pages/menu.css";
 
 const ALL_TAGS = "__all__";
 
@@ -14,7 +15,7 @@ function normalizeMenuText(value) {
     .trim();
 }
 
-export function MenuPage({ content, storeStatus }) {
+export function MenuPage({ content, onGoToStore, storeStatus }) {
   const { menu } = content;
   const deliveryNotice = menu.deliveryNotice;
   const [searchQuery, setSearchQuery] = useState("");
@@ -51,6 +52,21 @@ export function MenuPage({ content, storeStatus }) {
     setActiveTag(ALL_TAGS);
   }
 
+  function handleStoreLinkClick(event) {
+    if (
+      !onGoToStore ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    onGoToStore();
+  }
+
   return (
     <section className="section container fade-in" aria-labelledby="menu-title">
       <div className="section-stage menu-stage">
@@ -61,21 +77,35 @@ export function MenuPage({ content, storeStatus }) {
           id="menu-title"
         />
 
-        <div
-          className="menu-floating-showcase reveal-decor"
-          aria-hidden="true"
-          style={{ "--card-index": 1 }}
-        >
-          <FloatingPosMockup isOpen={storeStatus?.isOpen ?? true} />
-        </div>
+        {menu.legendaryGreeting ? (
+          <aside className="menu-legendary-greeting">
+            <p className="menu-legendary-line">
+              <span>{menu.legendaryGreeting.lead}</span>
+              <strong>{menu.legendaryGreeting.highlight}</strong>
+              <span className="menu-legendary-signature">
+                {menu.legendaryGreeting.signature}
+              </span>
+            </p>
+          </aside>
+        ) : null}
 
-        <div className="page-note menu-guidance">
-          <h3>{menu.optionTitle}</h3>
-          <ul className="page-note-list">
-            {menu.options.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+        <div className="menu-guidance-row">
+          <div className="page-note menu-guidance">
+            <h3>{menu.optionTitle}</h3>
+            <ul className="page-note-list">
+              {menu.options.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            className="menu-floating-showcase reveal-decor"
+            aria-hidden="true"
+            style={{ "--card-index": 1 }}
+          >
+            <FloatingPosMockup isOpen={storeStatus?.isOpen ?? true} />
+          </div>
         </div>
 
         {deliveryNotice ? (
@@ -88,7 +118,11 @@ export function MenuPage({ content, storeStatus }) {
             </div>
 
             <div className="menu-delivery-actions">
-              <a className="btn btn-secondary menu-delivery-action" href={getRouteHref("store")}>
+              <a
+                className="btn btn-secondary menu-delivery-action"
+                href={getRouteHref("store")}
+                onClick={handleStoreLinkClick}
+              >
                 {deliveryNotice.contactAction}
               </a>
 
@@ -101,10 +135,10 @@ export function MenuPage({ content, storeStatus }) {
                 <span className="menu-delivery-shopee-hint">{deliveryNotice.shopeeFoodAction}</span>
                 <img
                   className="menu-delivery-shopee-logo-full"
-                  src="/images/ui/shopeefood-logo.png"
+                  src="/images/optimized/shopeefood-320.webp"
                   alt="ShopeeFood"
-                  width="1024"
-                  height="208"
+                  width="320"
+                  height="63"
                   loading="lazy"
                   decoding="async"
                 />
@@ -125,6 +159,7 @@ export function MenuPage({ content, storeStatus }) {
               <input
                 id="menu-search"
                 type="search"
+                aria-label={menu.searchLabel}
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder={menu.searchPlaceholder}

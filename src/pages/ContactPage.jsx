@@ -3,6 +3,7 @@ import { BranchContactActions } from "../components/common/BranchContactActions.
 import { CustomSelect } from "../components/common/CustomSelect.jsx";
 import { createLocationDistanceSnapshot, rankBranchesByTravelDistance } from "../utils/location.js";
 import { createGoogleMapsLinks, getBranchMapQuery } from "../utils/maps.js";
+import "../styles/pages/contact.css";
 
 function formatDistance(distanceKm, distanceType, language, contact) {
   if (!Number.isFinite(distanceKm) || !distanceType) {
@@ -194,7 +195,7 @@ export function ContactPage({
       ? contact.locationAssistRetryAction
       : contact.locationAssistAction;
   const isStoreOpen = storeStatus?.isOpen ?? true;
-  const supportHours = storeStatus?.hours ?? "5:30 - 17:00";
+  const supportHours = storeStatus?.hours ?? "6:00 - 17:00";
   const branchOptions = branches.map((branch) => {
     const branchDistanceLabel = formatDistance(
       branch.distanceKm,

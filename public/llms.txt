@@ -1,0 +1,16 @@
+# Cà phê Đạm
+
+> Website chính thức của Cà phê Đạm, quán cà phê mang đi tại Thành phố Hồ Chí Minh.
+
+## Nội dung chính
+
+- [Giới thiệu](/gioi-thieu): Mô hình phục vụ, quy trình vận hành và câu hỏi thường gặp.
+- [Thực đơn](/menu): Danh sách món, giá, mô tả và tùy chọn hiện có tại quán.
+- [Hoạt động](/hoat-dong): Hoạt động nội bộ của đội ngũ Cà phê Đạm.
+- [Tuyển dụng](/tuyen-dung): Vị trí, ca làm, mức lương và cách liên hệ tuyển dụng.
+- [Cửa hàng](/cua-hang): Địa chỉ, bản đồ và thông tin liên hệ từng chi nhánh.
+- [Liên hệ](/lien-he): Biểu mẫu gửi câu hỏi, góp ý và đề nghị hợp tác.
+
+## Ngôn ngữ
+
+Website hỗ trợ tiếng Việt và tiếng Anh. Thông tin menu, cửa hàng và tuyển dụng trên các trang chính là nguồn dữ liệu được dùng cho trợ lý Kapi.

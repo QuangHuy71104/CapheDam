@@ -1,17 +1,20 @@
-import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { FloatingContactRail } from "./components/layout/FloatingContactRail.jsx";
-import { SiteHeader } from "./components/layout/SiteHeader.jsx";
 import { SiteFooter } from "./components/layout/SiteFooter.jsx";
-import { CustomerSupportChatbot } from "./components/support/CustomerSupportChatbot.jsx";
+import { SiteHeader } from "./components/layout/SiteHeader.jsx";
+import { CustomerSupportChatbotLoader } from "./components/support/CustomerSupportChatbotLoader.jsx";
 import { LANGUAGE_STORAGE_KEY, ROUTES } from "./config/site.js";
 import { CONTACT_PAGE_CONTENT } from "./content/contactContent.js";
 import { CONTENT } from "./content/siteContent.js";
-import { ActivitiesPage } from "./pages/ActivitiesPage.jsx";
-import { ContactFormPage } from "./pages/ContactFormPage.jsx";
-import { CareersPage } from "./pages/CareersPage.jsx";
 import { IntroPage } from "./pages/IntroPage.jsx";
-import { MenuPage } from "./pages/MenuPage.jsx";
-import { ContactPage as StorePage } from "./pages/ContactPage.jsx";
 import {
   getInitialLanguage,
   getPathFromLocation,
@@ -29,11 +32,21 @@ import {
 } from "./utils/location.js";
 import { getPageMeta, updateStructuredData, upsertHeadTag } from "./utils/seo.js";
 
-const heroImage = "/logo.jpg";
-const logoImage = "/logo.jpg";
+const heroImage = "/images/optimized/logo-768.webp";
+const heroImageSrcSet = [
+  "/images/optimized/logo-480.webp 480w",
+  "/images/optimized/logo-608.webp 608w",
+  "/images/optimized/logo-640.webp 640w",
+  "/images/optimized/logo-672.webp 672w",
+  "/images/optimized/logo-768.webp 768w",
+].join(", ");
+const logoImage = "/images/optimized/logo-480.webp";
+const footerLogoImage = "/images/optimized/logo-480.webp";
+const socialPreviewImage = "/images/optimized/logo-768.webp";
 const MOBILE_NAV_BREAKPOINT = 1280;
+const MOBILE_NAV_MEDIA_QUERY = `(max-width: ${MOBILE_NAV_BREAKPOINT}px)`;
 const STORE_TIME_ZONE = "Asia/Ho_Chi_Minh";
-const STORE_OPEN_MINUTES = 5 * 60 + 30;
+const STORE_OPEN_MINUTES = 6 * 60;
 const STORE_CLOSE_MINUTES = 17 * 60;
 const storeTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: STORE_TIME_ZONE,
@@ -42,12 +55,30 @@ const storeTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
+const PAGE_LOADERS = {
+  menu: () => import("./pages/MenuPage.jsx"),
+  activities: () => import("./pages/ActivitiesPage.jsx"),
+  careers: () => import("./pages/CareersPage.jsx"),
+  store: () => import("./pages/ContactPage.jsx"),
+  contact: () => import("./pages/ContactFormPage.jsx"),
+};
+
+function lazyNamed(loader, exportName) {
+  return lazy(() => loader().then((module) => ({ default: module[exportName] })));
+}
+
+const MenuPage = lazyNamed(PAGE_LOADERS.menu, "MenuPage");
+const ActivitiesPage = lazyNamed(PAGE_LOADERS.activities, "ActivitiesPage");
+const CareersPage = lazyNamed(PAGE_LOADERS.careers, "CareersPage");
+const StorePage = lazyNamed(PAGE_LOADERS.store, "ContactPage");
+const ContactFormPage = lazyNamed(PAGE_LOADERS.contact, "ContactFormPage");
+
 function getIsMobileViewport() {
   if (typeof window === "undefined") {
     return false;
   }
 
-  return window.innerWidth <= MOBILE_NAV_BREAKPOINT;
+  return window.matchMedia(MOBILE_NAV_MEDIA_QUERY).matches;
 }
 
 function getStorePageContent(language) {
@@ -81,12 +112,34 @@ function getIsStoreOpen(date = new Date()) {
   return currentMinutes >= STORE_OPEN_MINUTES && currentMinutes < STORE_CLOSE_MINUTES;
 }
 
+function PageLoadingIndicator({ label }) {
+  return (
+    <div className="route-loading" role="status" aria-live="polite">
+      <span className="route-loading-spinner" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
 function renderPage(pageKey, content, handlers) {
   switch (pageKey) {
     case "intro":
-      return <IntroPage content={content} heroImage={heroImage} {...handlers} />;
+      return (
+        <IntroPage
+          content={content}
+          heroImage={heroImage}
+          heroImageSrcSet={heroImageSrcSet}
+          {...handlers}
+        />
+      );
     case "menu":
-      return <MenuPage content={content} storeStatus={handlers.storeStatus} />;
+      return (
+        <MenuPage
+          content={content}
+          onGoToStore={handlers.onGoToStore}
+          storeStatus={handlers.storeStatus}
+        />
+      );
     case "activities":
       return <ActivitiesPage content={content} />;
     case "careers":
@@ -118,7 +171,14 @@ function renderPage(pageKey, content, handlers) {
         />
       );
     default:
-      return <IntroPage content={content} heroImage={heroImage} {...handlers} />;
+      return (
+        <IntroPage
+          content={content}
+          heroImage={heroImage}
+          heroImageSrcSet={heroImageSrcSet}
+          {...handlers}
+        />
+      );
   }
 }
 
@@ -129,9 +189,9 @@ export default function App() {
   const [isHeaderElevated, setIsHeaderElevated] = useState(false);
   const [currentPath, setCurrentPath] = useState(getPathFromLocation);
   const [isStoreOpen, setIsStoreOpen] = useState(() => getIsStoreOpen());
-  const [isLocationPromptVisible, setIsLocationPromptVisible] = useState(false);
   const [locationStatus, setLocationStatus] = useState(getInitialLocationStatus);
   const [userLocation, setUserLocation] = useState(null);
+  const [contactRailRequest, setContactRailRequest] = useState(null);
   const mainRef = useRef(null);
 
   const content = CONTENT[language];
@@ -155,7 +215,6 @@ export default function App() {
     }
 
     if (!window.isSecureContext || !("geolocation" in navigator)) {
-      setIsLocationPromptVisible(false);
       setLocationStatus("unsupported");
       return;
     }
@@ -168,7 +227,6 @@ export default function App() {
           window.localStorage.setItem(LOCATION_CONSENT_STORAGE_KEY, LOCATION_CONSENT_ALLOWED);
         }
 
-        setIsLocationPromptVisible(false);
         startTransition(() => {
           setUserLocation({
             latitude: coords.latitude,
@@ -184,7 +242,6 @@ export default function App() {
           window.localStorage.setItem(LOCATION_CONSENT_STORAGE_KEY, LOCATION_CONSENT_DISMISSED);
         }
 
-        setIsLocationPromptVisible(false);
         startTransition(() => {
           setUserLocation(null);
           setLocationStatus(nextStatus);
@@ -192,6 +249,19 @@ export default function App() {
       },
       GEOLOCATION_OPTIONS
     );
+  }, []);
+
+  const handleOpenContactRail = useCallback((mode) => {
+    if (!mode) {
+      return;
+    }
+
+    startTransition(() => {
+      setContactRailRequest({
+        mode,
+        token: Date.now(),
+      });
+    });
   }, []);
 
   useEffect(() => {
@@ -207,19 +277,18 @@ export default function App() {
 
     const storedConsent = window.localStorage.getItem(LOCATION_CONSENT_STORAGE_KEY);
 
-    const showPromptIfNeeded = () => {
-      if (storedConsent === LOCATION_CONSENT_ALLOWED) {
+    if (storedConsent === LOCATION_CONSENT_ALLOWED) {
+      const frameId = window.requestAnimationFrame(() => {
         requestUserLocation({ persistConsent: false });
-        return;
-      }
+      });
 
-      if (storedConsent !== LOCATION_CONSENT_DISMISSED) {
-        setIsLocationPromptVisible(true);
-      }
-    };
+      return () => {
+        isActive = false;
+        window.cancelAnimationFrame(frameId);
+      };
+    }
 
     if (!navigator.permissions?.query) {
-      showPromptIfNeeded();
       return undefined;
     }
 
@@ -237,18 +306,9 @@ export default function App() {
 
         if (permissionStatus.state === "denied") {
           setLocationStatus("denied");
-          return;
         }
-
-        showPromptIfNeeded();
       })
-      .catch(() => {
-        if (!isActive) {
-          return;
-        }
-
-        showPromptIfNeeded();
-      });
+      .catch(() => undefined);
 
     return () => {
       isActive = false;
@@ -286,14 +346,33 @@ export default function App() {
   }, [currentPath]);
 
   useEffect(() => {
+    let frameId = null;
+
+    const updateHeaderElevation = () => {
+      frameId = null;
+      const nextIsElevated = window.scrollY > 14;
+
+      setIsHeaderElevated((current) =>
+        current === nextIsElevated ? current : nextIsElevated
+      );
+    };
+
     const handleScroll = () => {
-      setIsHeaderElevated(window.scrollY > 14);
+      if (frameId === null) {
+        frameId = window.requestAnimationFrame(updateHeaderElevation);
+      }
     };
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -308,20 +387,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const syncViewport = () => {
-      const isMobile = window.innerWidth <= MOBILE_NAV_BREAKPOINT;
+    const mediaQuery = window.matchMedia(MOBILE_NAV_MEDIA_QUERY);
+    const handleViewportChange = (event) => {
+      setIsMobileViewport(event.matches);
 
-      setIsMobileViewport(isMobile);
-
-      if (!isMobile) {
+      if (!event.matches) {
         setIsNavOpen(false);
       }
     };
 
-    syncViewport();
-    window.addEventListener("resize", syncViewport);
+    mediaQuery.addEventListener("change", handleViewportChange);
 
-    return () => window.removeEventListener("resize", syncViewport);
+    return () => mediaQuery.removeEventListener("change", handleViewportChange);
   }, []);
 
   useEffect(() => {
@@ -354,7 +431,7 @@ export default function App() {
   useEffect(() => {
     const pageMeta = getPageMeta(content, currentRoute.key, storeContent);
     const currentUrl = `${window.location.origin}${withBasePath(currentPath)}`;
-    const previewImageUrl = `${window.location.origin}${withBasePath(heroImage)}`;
+    const previewImageUrl = `${window.location.origin}${withBasePath(socialPreviewImage)}`;
 
     document.title = pageMeta.title;
 
@@ -456,12 +533,10 @@ export default function App() {
   }, [currentPath, language]);
 
   useEffect(() => {
-    const mainElements = Array.from(mainRef.current?.querySelectorAll(".fade-in") ?? []);
-    const footerElement = document.querySelector(".footer.fade-in");
-    const elements = footerElement ? [...mainElements, footerElement] : mainElements;
-
     if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => element.classList.add("show"));
+      document.querySelectorAll(".fade-in").forEach((element) => {
+        element.classList.add("show");
+      });
       return undefined;
     }
 
@@ -482,16 +557,55 @@ export default function App() {
       }
     );
 
-    elements.forEach((element) => observer.observe(element));
+    const observeFadeInElements = (root) => {
+      if (!(root instanceof Element)) {
+        return;
+      }
 
-    return () => observer.disconnect();
+      if (root.matches(".fade-in")) {
+        observer.observe(root);
+      }
+
+      root.querySelectorAll(".fade-in").forEach((element) => observer.observe(element));
+    };
+
+    observeFadeInElements(document.body);
+
+    const mutationObserver = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach(observeFadeInElements);
+      });
+    });
+
+    mutationObserver.observe(mainRef.current, { childList: true, subtree: true });
+
+    // Never leave content hidden if a browser delays or skips an intersection
+    // callback while a lazy route is mounting.
+    const revealFallbackId = window.setTimeout(() => {
+      mainRef.current?.querySelectorAll(".fade-in:not(.show)").forEach((element) => {
+        element.classList.add("show");
+        observer.unobserve(element);
+      });
+    }, 700);
+
+    return () => {
+      window.clearTimeout(revealFallbackId);
+      mutationObserver.disconnect();
+      observer.disconnect();
+    };
   }, [currentPath, language]);
 
   const closeMenu = () => {
     setIsNavOpen(false);
   };
 
+  const handleRouteIntent = useCallback((routeKey) => {
+    PAGE_LOADERS[routeKey]?.();
+  }, []);
+
   const navigateTo = (routeKey, { sectionId } = {}) => {
+    handleRouteIntent(routeKey);
+
     const route = ROUTES.find((item) => item.key === routeKey) ?? ROUTES[0];
     const normalized = normalizePath(stripBasePath(route.path));
     const nextUrl = `${withBasePath(normalized)}${sectionId ? `#${sectionId}` : ""}`;
@@ -551,16 +665,8 @@ export default function App() {
     closeMenu();
   };
 
-  const handleLocationPromptRequest = () => {
+  const handleLocationRequest = () => {
     requestUserLocation();
-  };
-
-  const handleLocationPromptDismiss = () => {
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(LOCATION_CONSENT_STORAGE_KEY, LOCATION_CONSENT_DISMISSED);
-    }
-
-    setIsLocationPromptVisible(false);
   };
 
   return (
@@ -581,6 +687,7 @@ export default function App() {
         isHeaderElevated={isHeaderElevated}
         language={language}
         onRouteClick={handleRouteClick}
+        onRouteIntent={handleRouteIntent}
         onLanguageChange={handleLanguageChange}
         onToggleNav={() => setIsNavOpen((open) => (isMobileViewport ? !open : false))}
         logoImage={logoImage}
@@ -596,45 +703,6 @@ export default function App() {
         onClick={closeMenu}
       />
 
-      {isLocationPromptVisible ? (
-        <aside
-          className="location-permission-banner"
-          data-status={locationStatus}
-          aria-labelledby="location-permission-title"
-        >
-          <p className="section-kicker">{storeContent.locationPromptKicker}</p>
-          <div className="location-permission-copy">
-            <h2 id="location-permission-title">{storeContent.locationPromptTitle}</h2>
-            <p>{storeContent.locationPromptDescription}</p>
-            {locationStatus === "loading" ? (
-              <p className="location-permission-status">{storeContent.locationPromptLoading}</p>
-            ) : null}
-          </div>
-
-          <div className="location-permission-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleLocationPromptRequest}
-              disabled={locationStatus === "loading"}
-            >
-              {locationStatus === "loading"
-                ? storeContent.locationPromptLoading
-                : storeContent.locationPromptAction}
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleLocationPromptDismiss}
-              disabled={locationStatus === "loading"}
-            >
-              {storeContent.locationPromptDismiss}
-            </button>
-          </div>
-        </aside>
-      ) : null}
-
       <main
         id="main-content"
         ref={mainRef}
@@ -644,34 +712,43 @@ export default function App() {
         data-route={currentRoute.key}
         tabIndex={-1}
       >
-        {renderPage(currentRoute.key, content, {
-          language,
-          locationStatus,
-          onRequestLocation: handleLocationPromptRequest,
-          onGoToMenu: () => navigateTo("menu"),
-          onGoToStore: () => navigateTo("store"),
-          onGoToContact: () => navigateTo("contact"),
-          onGoToProcess: () => navigateTo("intro", { sectionId: "intro-process" }),
-          storeStatus,
-          storeContent,
-          userLocation,
-        })}
+        <Suspense fallback={<PageLoadingIndicator label={currentPageLabel} />}>
+          {renderPage(currentRoute.key, content, {
+            language,
+            locationStatus,
+            onRequestLocation: handleLocationRequest,
+            onGoToMenu: () => navigateTo("menu"),
+            onGoToStore: () => navigateTo("store"),
+            onGoToContact: () => navigateTo("contact"),
+            onGoToProcess: () => navigateTo("intro", { sectionId: "intro-process" }),
+            showFloatingDecor: !isMobileViewport,
+            storeStatus,
+            storeContent,
+            userLocation,
+          })}
+        </Suspense>
       </main>
 
-      <CustomerSupportChatbot
+      <CustomerSupportChatbotLoader
         key={`customer-support-${language}`}
         content={content}
+        contentByLanguage={CONTENT}
         hidden={isMobileViewport && isNavOpen}
         language={language}
         onNavigate={navigateTo}
+        onOpenContactRail={handleOpenContactRail}
         storeContent={storeContent}
+        storeContentByLanguage={CONTACT_PAGE_CONTENT}
         storeStatus={storeStatus}
       />
 
       <FloatingContactRail
+        key={contactRailRequest?.token ?? "contact-rail"}
         contact={storeContent}
+        careers={content.careers}
         footerSocials={content.footer.socials}
         hidden={isMobileViewport && isNavOpen}
+        initialPickerMode={contactRailRequest?.mode ?? null}
         language={language}
         storeStatus={storeStatus}
       />
@@ -679,9 +756,10 @@ export default function App() {
       <SiteFooter
         content={content}
         currentYear={currentYear}
-        logoImage={logoImage}
+        logoImage={footerLogoImage}
         storeStatus={storeStatus}
         onRouteClick={handleRouteClick}
+        onRouteIntent={handleRouteIntent}
       />
     </div>
   );

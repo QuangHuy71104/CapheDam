@@ -1,8 +1,19 @@
 import { ProcessItem } from "../components/common/ProcessItem.jsx";
 import { ReviewCard } from "../components/common/ReviewCard.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import "../styles/pages/intro.css";
+import "../styles/pages/process.css";
+import "../styles/pages/reviews.css";
 
-export function IntroPage({ content, heroImage, onGoToMenu, onGoToStore, storeStatus }) {
+export function IntroPage({
+  content,
+  heroImage,
+  heroImageSrcSet,
+  onGoToMenu,
+  onGoToStore,
+  showFloatingDecor = true,
+  storeStatus,
+}) {
   const { intro, stats, about, process, reviews, service, faq, header } = content;
   const floatingDecorItems = [
     {
@@ -97,8 +108,9 @@ export function IntroPage({ content, heroImage, onGoToMenu, onGoToStore, storeSt
 
   return (
     <div className="intro-page-shell">
-      <div className="intro-floating-decor" aria-hidden="true">
-        {floatingDecorItems.map((item) => (
+      {showFloatingDecor ? (
+        <div className="intro-floating-decor" aria-hidden="true">
+          {floatingDecorItems.map((item) => (
           <span
             className={`intro-float-item ${item.slot} ${item.variant} ${item.form ?? ""} ${
               item.type === "bean" ? "is-bean" : "is-shaker"
@@ -116,10 +128,11 @@ export function IntroPage({ content, heroImage, onGoToMenu, onGoToStore, storeSt
               </span>
             ) : null}
           </span>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
-      <section className="hero container fade-in" aria-labelledby="hero-title">
+      <section className="hero container" aria-labelledby="hero-title">
         <div className="hero-content">
           <p className="eyebrow">{intro.eyebrow}</p>
           <h1 className="intro-hero-title" id="hero-title">
@@ -216,9 +229,11 @@ export function IntroPage({ content, heroImage, onGoToMenu, onGoToStore, storeSt
             <div className="hero-card-media">
               <img
                 src={heroImage}
+                srcSet={heroImageSrcSet}
+                sizes="(max-width: 900px) calc(100vw - 56px), 480px"
                 alt={intro.imageAlt}
-                width="960"
-                height="1200"
+                width="768"
+                height="768"
                 fetchPriority="high"
                 decoding="async"
               />
@@ -297,24 +312,26 @@ export function IntroPage({ content, heroImage, onGoToMenu, onGoToStore, storeSt
         aria-labelledby="process-title"
       >
         <div className="section-stage">
-          <SectionHeading
-            kicker={process.sectionKicker}
-            title={process.title}
-            description={process.description}
-            id="process-title"
-          />
+          <div className="process-intro-row">
+            <SectionHeading
+              kicker={process.sectionKicker}
+              title={process.title}
+              description={process.description}
+              id="process-title"
+            />
 
-          <div className="process-apron reveal-decor" aria-hidden="true" style={{ "--card-index": 1 }}>
-            <div className="apron-wrap">
-              <div className="hanger" />
+            <div className="process-apron reveal-decor" aria-hidden="true" style={{ "--card-index": 1 }}>
+              <div className="apron-wrap">
+                <div className="hanger" />
 
-              <div className="apron">
-                <div className="strap-inner-loop" />
-                <div className="button button-left" />
-                <div className="button button-right" />
-                <div className="body" />
-                <div className="pocket" />
-                <div className="label" />
+                <div className="apron">
+                  <div className="strap-inner-loop" />
+                  <div className="button button-left" />
+                  <div className="button button-right" />
+                  <div className="body" />
+                  <div className="pocket" />
+                  <div className="label" />
+                </div>
               </div>
             </div>
           </div>

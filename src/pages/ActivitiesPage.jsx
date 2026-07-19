@@ -1,4 +1,5 @@
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
+import "../styles/pages/activities.css";
 
 export function ActivitiesPage({ content }) {
   const { activities } = content;
