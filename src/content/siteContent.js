@@ -60,6 +60,14 @@ export const CONTENT = {
         "Quán thu 1k cho ly đựng trà đá, không tính tiền nước trà đá. Nếu khách mang theo bình để đựng trà đá thì quán không thu khoản 1k tiền ly.",
       cornMilkCupPolicy:
         "Khi mua một chai sữa bắp, nếu khách cần thêm ly để dùng thì cứ hỏi quán; quán không thu thêm tiền ly.",
+      deliveryOrderGuide: [
+        "Cho quán biết tên người nhận.",
+        "Ghi rõ số lượng, tên món và size của từng món.",
+        "Cà phê đá, cà phê sữa và cacao có thể chọn: đắng, hơi đắng, ngọt hoặc hơi ngọt. Trà, cam và chanh dây có thể chọn: chua, hơi chua, ngọt hoặc hơi ngọt. Nếu uống vị vừa thì không cần dặn, nhân viên sẽ làm mức vừa mặc định.",
+        "Nếu đặt nhiều món, nhớ ghi tổng cộng bao nhiêu ly để quán đối chiếu và tránh nhầm lẫn.",
+      ],
+      deliveryOrderExample:
+        "Ví dụ: 1 ly cam lớn hơi ngọt, 3 ly cà phê sữa nhỏ đắng, 1 ly cacao nhỏ ngọt, 1 ly Lipton tắc lớn chua. Tổng cộng 6 ly.",
     },
     navLabels: {
       intro: "Giới thiệu",
@@ -922,6 +930,14 @@ export const CONTENT = {
         "The shop charges 1k for the disposable cup, not for the iced tea itself. Customers who bring their own container for iced tea are not charged the 1k cup fee.",
       cornMilkCupPolicy:
         "Customers buying a bottle of corn milk may ask the shop for an extra cup to use with it. There is no additional charge for that cup.",
+      deliveryOrderGuide: [
+        "Provide the recipient's name.",
+        "State the quantity, drink name, and size for every item.",
+        "Iced coffee, milk coffee, and cacao can be bitter, slightly bitter, sweet, or slightly sweet. Tea, orange, and passion-fruit drinks can be sour, slightly sour, sweet, or slightly sweet. No flavor note is needed for the default balanced taste.",
+        "For larger orders, include the total cup count so the shop can cross-check the order and avoid mistakes.",
+      ],
+      deliveryOrderExample:
+        "Example: 1 large orange drink slightly sweet, 3 small milk coffees bitter, 1 small cacao sweet, and 1 large kumquat Lipton tea sour. Total: 6 cups.",
     },
     navLabels: {
       intro: "About",

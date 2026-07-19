@@ -249,6 +249,8 @@ function buildKnowledgeContext({ content, storeContent, storeStatus }) {
         content?.supportKnowledge?.icedTeaContainerPolicy,
       ),
       cornMilkCupPolicy: trimText(content?.supportKnowledge?.cornMilkCupPolicy),
+      deliveryOrderGuide: textList(content?.supportKnowledge?.deliveryOrderGuide),
+      deliveryOrderExample: trimText(content?.supportKnowledge?.deliveryOrderExample),
     }),
     navigation: compactRecord({
       intro: trimText(content?.navLabels?.intro),
@@ -465,6 +467,18 @@ function shortenReplyText(replyText) {
     : replyText;
 }
 
+function stripRepeatedGreeting(replyText) {
+  return trimText(replyText)
+    .replace(
+      /^(?:(?:xin\s+chào|chào)(?:\s+bạn)?|hi|hello|hey)(?:\s+there)?[!,.\s:–—-]+/iu,
+      ""
+    )
+    .replace(
+      /^(?:Kapi\s+here|I(?:'m|\s+am)\s+Kapi|(?:mình\s+là\s+)?Kapi(?:\s+đây)?|Kapi\s+đây)[!,.\s:–—-]+/iu,
+      ""
+    );
+}
+
 function stripWrappingQuotes(text) {
   let next = trimText(text);
 
@@ -559,6 +573,7 @@ export function isCustomerSupportAiConfigured() {
 
 export async function requestCustomerSupportAiReply({
   content,
+  conversationStarted = true,
   language,
   message,
   storeContent,
@@ -620,6 +635,7 @@ export async function requestCustomerSupportAiReply({
           body: JSON.stringify({
             language: normalizedLanguage,
             message: normalizedMessage,
+            conversationStarted,
             context: contextPayload,
           }),
           signal: controller.signal,
@@ -692,7 +708,9 @@ export async function requestCustomerSupportAiReply({
     }
 
     return {
-      text: shortenReplyText(normalizeAiReplyTone(replyText, normalizedLanguage)),
+      text: shortenReplyText(
+        stripRepeatedGreeting(normalizeAiReplyTone(replyText, normalizedLanguage))
+      ),
       responseLanguage: trimText(payload?.responseLanguage),
       actionLabels:
         payload?.actionLabels && typeof payload.actionLabels === "object"

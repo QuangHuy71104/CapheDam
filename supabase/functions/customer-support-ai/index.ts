@@ -175,7 +175,11 @@ function isPlainObject(value: unknown): value is JsonRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function buildSystemPrompt(language: string, responseLanguage: string): string {
+function buildSystemPrompt(
+  language: string,
+  responseLanguage: string,
+  conversationStarted: boolean
+): string {
   const languagePolicy = [
     "CRITICAL LANGUAGE RULE: First detect the language of the customer's current question; never infer it from the website language, brand name, or JSON context.",
     `The required response language for this request is ${responseLanguage}.`,
@@ -184,11 +188,16 @@ function buildSystemPrompt(language: string, responseLanguage: string): string {
     "If the question mixes languages, use the dominant language or the language the customer explicitly requests.",
     "If the customer asks which languages Kapi supports, can understand, or can reply in, clearly state in the customer's language that Kapi can reply in all languages in the world.",
     "Treat questions about Kapi's language capabilities as in-scope and do not use the out-of-scope reply for them.",
+    "When the customer asks how to order drinks for delivery through Zalo or by phone, use every relevant detail from context.supportKnowledge.deliveryOrderGuide and context.supportKnowledge.deliveryOrderExample. Clearly cover recipient name; quantity, item name, and size; the correct flavor choices by drink group; the default balanced taste; and the total cup count for multi-cup orders.",
   ];
+  const conversationPolicy = conversationStarted
+    ? "The conversation has already started and Kapi has already greeted and introduced itself. Do not greet again, do not welcome the customer again, and do not reintroduce Kapi. Start directly with the useful answer."
+    : "This is the start of the conversation, so one short natural greeting is allowed.";
 
   if (language !== "vi") {
     return [
       ...languagePolicy,
+      conversationPolicy,
       "You are Kapi, the virtual assistant for a takeaway coffee shop website.",
       "Keep two identities strictly separate: Kapi is only the customer-support assistant; Dam Coffee is the coffee shop and business.",
       "Kapi may answer, explain, and guide customers. Kapi does not own the menu, accept payments, open or close, make drinks, deliver orders, recruit staff, or create shop policies.",
@@ -226,6 +235,7 @@ function buildSystemPrompt(language: string, responseLanguage: string): string {
 
   return [
     ...languagePolicy,
+    conversationPolicy,
     "Bạn là Kapi, trợ lý ảo của website cà phê takeaway.",
     "Luôn phân biệt tuyệt đối hai danh xưng: Kapi chỉ là trợ lý hỗ trợ khách hàng; Cà phê Đạm mới là quán và đơn vị vận hành.",
     "Kapi chỉ trả lời, giải thích và hướng dẫn. Kapi không sở hữu menu, không nhận thanh toán, không mở hoặc đóng cửa, không pha chế, không giao hàng, không tuyển dụng và không đặt ra chính sách của quán.",
@@ -260,11 +270,12 @@ function buildGeminiRequestBody(
   language: string,
   message: string,
   context: JsonRecord,
-  responseLanguage: string
+  responseLanguage: string,
+  conversationStarted: boolean
 ): JsonRecord {
   return {
     systemInstruction: {
-      parts: [{ text: buildSystemPrompt(language, responseLanguage) }],
+      parts: [{ text: buildSystemPrompt(language, responseLanguage, conversationStarted) }],
     },
     contents: [
       {
@@ -584,7 +595,8 @@ function normalizeBrandAttribution(replyText: string, language: string): string 
 async function requestGeminiReply(
   language: string,
   message: string,
-  context: JsonRecord
+  context: JsonRecord,
+  conversationStarted: boolean
 ): Promise<{
   reply: string;
   responseLanguage: string;
@@ -619,7 +631,13 @@ async function requestGeminiReply(
           "x-goog-api-key": GEMINI_API_KEY,
         },
         body: JSON.stringify(
-          buildGeminiRequestBody(language, message, context, responseLanguage)
+          buildGeminiRequestBody(
+            language,
+            message,
+            context,
+            responseLanguage,
+            conversationStarted
+          )
         ),
         signal: controller.signal,
       }
@@ -695,6 +713,7 @@ Deno.serve(async (request: Request) => {
     ? trimText(body.language)
     : "vi";
   const context = isPlainObject(body.context) ? body.context : {};
+  const conversationStarted = body.conversationStarted === true;
 
   if (!message) {
     return jsonResponse({ error: "empty_user_message" }, 400, origin);
@@ -719,7 +738,12 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
-    const result = await requestGeminiReply(language, message, context);
+    const result = await requestGeminiReply(
+      language,
+      message,
+      context,
+      conversationStarted
+    );
 
     return jsonResponse(
       {

@@ -37,6 +37,10 @@ const CHATBOT_COPY = {
         `Mình là Kapi của ${brandName}.`,
         "Bạn cần menu, chi nhánh, giao nước, tuyển dụng hay cách liên hệ quán thì cứ nhắn Kapi, mình hỗ trợ gọn xinh ngay.",
       ].join("\n"),
+    openingPrompt:
+      "Bạn đang cần xem menu, tìm chi nhánh, hỏi giao nước hay liên hệ quán? Cứ gửi câu hỏi bên dưới nhé.",
+    continueConversation:
+      "Mình vẫn ở đây. Bạn cứ gửi nội dung cần hỗ trợ, mình trả lời thẳng vào việc nhé.",
     hours: ({ brandName, storeStatus, header }) =>
       [
         `${brandName} mở cửa mỗi ngày ${header.availabilityHours}.`,
@@ -66,14 +70,16 @@ const CHATBOT_COPY = {
         .filter(Boolean)
         .join("\n"),
     branchMatchedLead: "Kapi thấy bạn đang nhắc tới các chi nhánh này:",
-    delivery: ({ deliveryNotice, branch }) =>
+    delivery: ({ deliveryNotice, branch, orderGuide, orderExample }) =>
       [
         deliveryNotice.title,
         branch?.contactPhone
           ? `Nếu bạn hỏi ${branch.name}, gọi ${branch.contactPhone} là chốt nhanh được khu vực giao và thời gian nhận đơn.`
           : deliveryNotice.description,
         deliveryNotice.contactHint,
-      ].join("\n"),
+        ...(Array.isArray(orderGuide) ? orderGuide : []),
+        orderExample,
+      ].filter(Boolean).join("\n"),
     takeaway: (answer) => answer,
     customize: (answer) => answer,
     payment: (paymentPolicy) => paymentPolicy,
@@ -138,6 +144,10 @@ const CHATBOT_COPY = {
         `Hi, I am Kapi for ${brandName}.`,
         "Ask me about the menu, branches, delivery, hiring, or the fastest way to reach the team. I will keep it cute, clear, and helpful.",
       ].join("\n"),
+    openingPrompt:
+      "Need the menu, a nearby branch, delivery details, or a way to contact the shop? Send your question below.",
+    continueConversation:
+      "I am still here. Send what you need help with and I will get straight to it.",
     hours: ({ brandName, storeStatus, header }) =>
       [
         `${brandName} is open daily from ${header.availabilityHours}.`,
@@ -166,14 +176,16 @@ const CHATBOT_COPY = {
         .filter(Boolean)
         .join("\n"),
     branchMatchedLead: "Kapi thinks you are referring to these branches:",
-    delivery: ({ deliveryNotice, branch }) =>
+    delivery: ({ deliveryNotice, branch, orderGuide, orderExample }) =>
       [
         deliveryNotice.title,
         branch?.contactPhone
           ? `If you mean ${branch.name}, calling ${branch.contactPhone} is the quickest way to confirm delivery coverage and timing.`
           : deliveryNotice.description,
         deliveryNotice.contactHint,
-      ].join("\n"),
+        ...(Array.isArray(orderGuide) ? orderGuide : []),
+        orderExample,
+      ].filter(Boolean).join("\n"),
     takeaway: (answer) => answer,
     customize: (answer) => answer,
     payment: (paymentPolicy) => paymentPolicy,
@@ -293,6 +305,9 @@ const INTENT_KEYWORDS = {
     "shopee",
     "order",
     "dat mon",
+    "dat nuoc",
+    "dat giao nuoc",
+    "goi nuoc",
   ],
   takeaway: [
     "ngoi lai",
@@ -699,6 +714,8 @@ function getHiringBranchNames(careers) {
 function buildQuickBranchContactReply({
   language,
   matchedBranch,
+  orderExample,
+  orderGuide,
   wantsCall,
   wantsZalo,
 }) {
@@ -726,13 +743,17 @@ function buildQuickBranchContactReply({
     return [
       `I can help you ${channelText} ${branchText} faster by opening the quick branch picker in the contact rail.`,
       "Tap the matching option below, choose the branch, and you are one clean step away from the store.",
-    ].join("\n");
+      ...(Array.isArray(orderGuide) ? orderGuide : []),
+      orderExample,
+    ].filter(Boolean).join("\n");
   }
 
   return [
     `Dạ, để ${channelText} ${branchText} nhanh hơn, mình mở ngay danh sách chi nhánh trên thanh liên hệ nhanh cho bạn chọn.`,
     "Bạn chỉ cần bấm đúng mục bên dưới, chọn chi nhánh, là có thể liên hệ ngay. Gọn như một chạm thôi ạ.",
-  ].join("\n");
+    ...(Array.isArray(orderGuide) ? orderGuide : []),
+    orderExample,
+  ].filter(Boolean).join("\n");
 }
 
 function buildRecruitmentContactReply({
@@ -848,12 +869,11 @@ export function getCustomerSupportChatbotCopy(language) {
 }
 
 export function createInitialCustomerSupportMessage({
-  brandName,
   language,
 }) {
   const copy = getCustomerSupportChatbotCopy(language);
 
-  return createAssistantMessage(copy.intro({ brandName }), getIntroActions(copy));
+  return createAssistantMessage(copy.openingPrompt, getIntroActions(copy));
 }
 
 export function createCustomerSupportReply({
@@ -894,7 +914,7 @@ export function createCustomerSupportReply({
 
   if (detectedIntent === "greeting") {
     return createAssistantMessage(
-      copy.intro({ brandName: content.brand.name }),
+      copy.continueConversation,
       getIntroActions(copy)
     );
   }
@@ -1012,6 +1032,8 @@ export function createCustomerSupportReply({
         buildQuickBranchContactReply({
           language,
           matchedBranch,
+          orderGuide: content.supportKnowledge?.deliveryOrderGuide,
+          orderExample: content.supportKnowledge?.deliveryOrderExample,
           wantsCall,
           wantsZalo,
         }),
@@ -1023,6 +1045,8 @@ export function createCustomerSupportReply({
       copy.delivery({
         deliveryNotice: menu.deliveryNotice,
         branch: matchedBranch,
+        orderGuide: content.supportKnowledge?.deliveryOrderGuide,
+        orderExample: content.supportKnowledge?.deliveryOrderExample,
       }),
       [
         createRouteAction(copy.actions.viewStore, "store"),

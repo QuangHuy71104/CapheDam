@@ -75,6 +75,21 @@ function createAssistantMessage(text, actions = []) {
   };
 }
 
+function addFirstReplyGreeting(reply, language, isFirstReply) {
+  if (!isFirstReply || reply?.role !== "assistant" || !reply.text) {
+    return reply;
+  }
+
+  const greeting = language === "en"
+    ? "Hi, Kapi here!"
+    : "Chào bạn, mình là Kapi đây!";
+
+  return {
+    ...reply,
+    text: `${greeting}\n${reply.text}`,
+  };
+}
+
 function createLinkAction(label, href, options = {}) {
   if (!label || !href) {
     return null;
@@ -397,12 +412,14 @@ export function CustomerSupportChatbot({
     resetCustomerSupportAiSession();
   };
 
-  const appendReply = (requestId, reply) => {
+  const appendReply = (requestId, reply, replyLanguage) => {
     if (!isMountedRef.current || requestId !== requestIdRef.current) {
       return null;
     }
 
-    const messageWithId = createMessageWithId(reply);
+    const messageWithId = createMessageWithId(
+      addFirstReplyGreeting(reply, replyLanguage, requestId === 1)
+    );
 
     setMessages((currentMessages) =>
       clampMessages([...currentMessages, messageWithId])
@@ -411,9 +428,9 @@ export function CustomerSupportChatbot({
     return messageWithId.id;
   };
 
-  const queueLocalReply = (requestId, reply) => {
+  const queueLocalReply = (requestId, reply, replyLanguage) => {
     timeoutRef.current = window.setTimeout(() => {
-      appendReply(requestId, reply);
+      appendReply(requestId, reply, replyLanguage);
       timeoutRef.current = null;
     }, LOCAL_REPLY_DELAY_MS);
   };
@@ -480,7 +497,11 @@ export function CustomerSupportChatbot({
     }
 
     if (!isAiConfigured) {
-      queueLocalReply(requestId, createLocalFallbackReply(localFallbackRequest));
+      queueLocalReply(
+        requestId,
+        createLocalFallbackReply(localFallbackRequest),
+        replyLanguage
+      );
       return;
     }
 
@@ -503,6 +524,7 @@ export function CustomerSupportChatbot({
           message: trimmedMessage,
           storeContent: replyStoreContent,
           storeStatus,
+          conversationStarted: requestId > 1,
           signal: controller.signal,
         });
 
@@ -511,12 +533,16 @@ export function CustomerSupportChatbot({
             aiActions,
             aiReply.actionLabels
           );
-          appendReply(requestId, {
-            ...createAssistantMessage(
-              ensureReplyHasInlineLink(aiReply.text, localizedActions)
-            ),
-            actions: localizedActions,
-          });
+          appendReply(
+            requestId,
+            {
+              ...createAssistantMessage(
+                ensureReplyHasInlineLink(aiReply.text, localizedActions)
+              ),
+              actions: localizedActions,
+            },
+            replyLanguage
+          );
         }
       } catch (error) {
         if (error?.name === "AbortError") {
@@ -528,7 +554,11 @@ export function CustomerSupportChatbot({
           markCustomerSupportAiBusy();
           setAiAvailability("busy");
         }
-        appendReply(requestId, createLocalFallbackReply(localFallbackRequest));
+        appendReply(
+          requestId,
+          createLocalFallbackReply(localFallbackRequest),
+          replyLanguage
+        );
       } finally {
         if (aiAbortRef.current === controller) {
           aiAbortRef.current = null;
