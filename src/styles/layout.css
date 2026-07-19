@@ -2285,9 +2285,11 @@
   }
 
   .footer-description {
-    max-width: 36ch;
+    width: 100%;
+    max-width: none;
     font-size: 0.84rem;
     line-height: 1.5;
+    text-wrap: pretty;
   }
 
   .footer-hero-side {

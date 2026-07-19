@@ -818,14 +818,29 @@ body.branch-contact-popup-open {
   .mobile-scroll-hint {
     display: flex;
     width: fit-content;
-    margin: 0 0 8px auto;
+    margin: 14px 0 12px auto;
+    padding: 0;
     align-items: center;
     gap: 7px;
+    border: 0;
+    background: transparent;
     color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
     font-size: 0.68rem;
     font-weight: 750;
     letter-spacing: 0.04em;
     line-height: 1;
+  }
+
+  .mobile-scroll-hint:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 4px;
+    border-radius: 999px;
+  }
+
+  .mobile-scroll-hint:active .mobile-scroll-hint-arrow {
+    transform: translateX(3px);
   }
 
   .mobile-scroll-hint-arrow {
@@ -838,6 +853,7 @@ body.branch-contact-popup-open {
     background: rgba(var(--accent-rgb), 0.07);
     color: var(--accent);
     font-size: 0.9rem;
+    transition: transform 160ms ease, background-color 160ms ease;
   }
 
   :is(

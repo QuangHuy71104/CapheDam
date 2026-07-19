@@ -1280,16 +1280,24 @@
   }
 
   .menu-guidance-row {
-    grid-template-columns: minmax(0, 1fr) 104px;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
   }
 
   .menu-stage .menu-floating-showcase {
     display: flex;
+    grid-row: 1;
+    min-height: 126px;
+    padding-block: 4px 8px;
+  }
+
+  .menu-guidance-row .menu-guidance {
+    grid-row: 2;
   }
 
   .menu-pos-float {
-    width: 96px;
+    width: 108px;
     filter: drop-shadow(0 10px 16px rgba(12, 18, 26, 0.24));
   }
 
