@@ -1914,7 +1914,14 @@
 }
 
 @media (max-width: 1280px) {
+  .site-shell {
+    padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  }
+
   .header {
+    position: fixed;
+    right: 0;
+    left: 0;
     padding-top: env(safe-area-inset-top, 0px);
   }
 
