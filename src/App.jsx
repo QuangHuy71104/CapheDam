@@ -602,6 +602,20 @@ export default function App() {
     setIsNavOpen(false);
   };
 
+  const scrollPageToTop = () => {
+    const resetScroll = () => {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    };
+
+    resetScroll();
+    window.requestAnimationFrame(() => {
+      resetScroll();
+      window.requestAnimationFrame(resetScroll);
+    });
+  };
+
   const handleRouteIntent = useCallback((routeKey) => {
     PAGE_LOADERS[routeKey]?.();
   }, []);
@@ -631,7 +645,7 @@ export default function App() {
         window.history.replaceState({}, "", withBasePath(normalized));
       }
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollPageToTop();
       return;
     }
 
@@ -639,7 +653,9 @@ export default function App() {
     startTransition(() => {
       setCurrentPath(normalized);
     });
-    window.scrollTo({ top: 0, behavior: sectionId ? "auto" : "smooth" });
+    if (!sectionId) {
+      scrollPageToTop();
+    }
   };
 
   const handleRouteClick = (event, routeKey, sectionId) => {
