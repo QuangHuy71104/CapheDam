@@ -4,6 +4,7 @@ import { FloatingPosMockup } from "../components/common/FloatingPosMockup.jsx";
 import { MenuItem } from "../components/common/MenuItem.jsx";
 import { SectionHeading } from "../components/common/SectionHeading.jsx";
 import { ScrollHint } from "../components/common/ScrollHint.jsx";
+import { getAssetUrl } from "../config/assets.js";
 import { getRouteHref } from "../utils/navigation.js";
 import "../styles/pages/menu.css";
 
@@ -145,7 +146,7 @@ export function MenuPage({ content, onGoToStore, storeStatus }) {
                 <span className="menu-delivery-shopee-hint">{deliveryNotice.shopeeFoodAction}</span>
                 <img
                   className="menu-delivery-shopee-logo-full"
-                  src="/images/optimized/shopeefood-320.webp"
+                  src={getAssetUrl("/images/optimized/shopeefood-320.webp")}
                   alt="ShopeeFood"
                   width="320"
                   height="63"

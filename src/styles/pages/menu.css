@@ -645,14 +645,21 @@
 .menu-pos-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 3.4%;
   padding: 4.2%;
+  min-width: 0;
+  min-height: 0;
   background: #fff;
   transition: background-color 0.32s ease;
 }
 
 .menu-pos-cell {
   position: relative;
+  display: grid;
+  grid-template-rows: 58% minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid #d8dde3;
   border-radius: 6px;
@@ -672,7 +679,7 @@
 .menu-pos-thumb {
   position: relative;
   display: block;
-  height: 22px;
+  min-height: 0;
   background: linear-gradient(135deg, #c8f5c9, #57cc6d);
   transition: background 0.32s ease, opacity 0.32s ease;
 }
@@ -680,13 +687,13 @@
 .menu-pos-thumb::after {
   content: "";
   position: absolute;
-  top: 4px;
+  top: 50%;
   left: 50%;
-  width: 13px;
-  height: 13px;
+  width: min(46%, 13px);
+  aspect-ratio: 1;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.82);
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   filter: blur(0.8px);
   transition: opacity 0.32s ease, background-color 0.32s ease;
 }
@@ -698,13 +705,15 @@
 
 .menu-pos-label {
   display: grid;
-  gap: 4px;
-  padding: 5px 5px 7px;
+  align-content: center;
+  gap: 12%;
+  min-height: 0;
+  padding: 10% 14%;
 }
 
 .menu-pos-text {
   display: block;
-  height: 5px;
+  height: clamp(1px, 0.36vw, 4px);
   border-radius: 999px;
   background: #cfd6dd;
   transition: background-color 0.32s ease;
@@ -1297,8 +1306,30 @@
   }
 
   .menu-pos-float {
-    width: 108px;
+    width: clamp(116px, 34vw, 136px);
     filter: drop-shadow(0 10px 16px rgba(12, 18, 26, 0.24));
+  }
+
+  .menu-pos-monitor {
+    border-radius: 10px;
+  }
+
+  .menu-pos-screen {
+    border-radius: 7px;
+  }
+
+  .menu-pos-cell {
+    border-radius: 3px;
+  }
+
+  .menu-pos-button {
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  .menu-pos-side-slot {
+    width: 5px;
+    height: 24px;
   }
 
   .menu-grid {

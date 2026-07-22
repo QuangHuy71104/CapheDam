@@ -7,6 +7,7 @@ import {
   getCustomerSupportChatbotCopy,
 } from "../../utils/customerSupportChatbot.js";
 import { getRouteHref } from "../../utils/navigation.js";
+import { getAssetUrl } from "../../config/assets.js";
 import {
   getCustomerSupportAiAvailability,
   isCustomerSupportAiConfigured,
@@ -18,7 +19,7 @@ import {
 
 const MAX_MESSAGES = 12;
 const LOCAL_REPLY_DELAY_MS = 60;
-const ASSISTANT_AVATAR_SRC = "/images/optimized/kapi-avatar-96.webp";
+const ASSISTANT_AVATAR_SRC = getAssetUrl("/images/optimized/kapi-avatar-96.webp");
 
 function renderSparkIcon() {
   return (

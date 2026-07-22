@@ -7,12 +7,14 @@
   { key: "contact", path: "/lien-he" },
 ];
 
+import { getAssetUrl } from "../config/assets.js";
+
 export const DEFAULT_ROUTE_KEY = ROUTES[0].key;
 export const DEFAULT_PATH = ROUTES[0].path;
 export const LANGUAGE_STORAGE_KEY = "caphedam-language";
 export const SUPPORTED_LANGUAGES = ["vi", "en"];
 
-const FACEBOOK_ICON_SRC = "/images/ui/facebook.png";
+const FACEBOOK_ICON_SRC = getAssetUrl("/images/ui/facebook.png");
 
 export const CONTENT = {
   vi: {
@@ -593,6 +595,25 @@ export const CONTENT = {
         { value: "Nội bộ", label: "ưu tiên gắn kết đội và giữ không gian chỉn chu" },
       ],
       cadenceLabel: "Nhịp tổ chức",
+      mediaLabel: "Hình ảnh & video",
+      mediaCountLabel: "tư liệu",
+      mediaPendingLabel: "Sắp cập nhật",
+      mediaEmptyText: "Ảnh và video của hoạt động sẽ được cập nhật tại đây.",
+      galleryTitle: "Khoảnh khắc từ đội ngũ Cà phê Đạm.",
+      galleryDescription:
+        "Ảnh và video được gom vào một thư viện riêng để trang vẫn gọn khi số lượng tư liệu tăng lên.",
+      galleryFilterLabel: "Lọc thư viện theo nhóm hoạt động",
+      galleryAllLabel: "Tất cả",
+      galleryMoreLabel: "Xem thêm tư liệu",
+      imageLabel: "Ảnh",
+      videoLabel: "Video",
+      videoPlayLabel: "Bấm để xem video",
+      albumLabel: "Album hoạt động",
+      albumOpenLabel: "Xem toàn bộ album",
+      albumBackLabel: "Quay lại các album",
+      lightboxCloseLabel: "Đóng ảnh",
+      lightboxPreviousLabel: "Xem ảnh trước",
+      lightboxNextLabel: "Xem ảnh tiếp theo",
       categories: [
         {
           tone: "sport",
@@ -601,6 +622,7 @@ export const CONTENT = {
           description:
             "Nhóm thể thao phù hợp cho đá banh, chạy bộ, cầu lông hoặc các buổi vận động ngắn sau ca để xả nhịp và tăng sự kết nối giữa các ca.",
           cadence: "Theo tuần hoặc theo tháng",
+          media: [],
           items: [
             "Có thể ghi lại môn chơi, địa điểm và thành viên tham gia.",
             "Phù hợp cho các hoạt động theo đội nhỏ hoặc giao lưu giữa chi nhánh.",
@@ -614,6 +636,7 @@ export const CONTENT = {
           description:
             "Nhóm này dùng cho picnic, đi biển, dã ngoại cuối tuần hoặc các chuyến đi kết hợp nghỉ ngơi sau giai đoạn vận hành dày.",
           cadence: "Theo đợt hoặc theo quý",
+          media: [],
           items: [
             "Có thể thêm lịch trình, danh sách điểm đến và ghi chú chuẩn bị.",
             "Phù hợp cho hoạt động toàn đội hoặc từng cụm chi nhánh.",
@@ -627,6 +650,7 @@ export const CONTENT = {
           description:
             "Ngoài vệ sinh hằng ngày theo ca, nhóm này phù hợp cho những buổi tổng dọn, sắp lại quầy kệ, kho vật tư và khu vực khách dễ nhìn thấy.",
           cadence: "Định kỳ theo tháng",
+          media: [],
           items: [
             "Có thể thêm checklist theo từng khu vực để dễ theo dõi.",
             "Phù hợp cho việc chụp trước và sau để nhìn rõ thay đổi.",
@@ -640,6 +664,7 @@ export const CONTENT = {
           description:
             "Nhóm này dùng cho Noel, Tết, Trung thu, khai trương, sinh nhật hoặc các dịp nội bộ cần trang trí, phân công và cập nhật hình ảnh.",
           cadence: "Theo mùa hoặc theo sự kiện",
+          media: [],
           items: [
             "Có thể thêm danh sách việc cần làm và người phụ trách.",
             "Thuận tiện để lưu lại ý tưởng trang trí và các mốc triển khai.",
@@ -650,8 +675,8 @@ export const CONTENT = {
       noteTitle: "Cách thêm hoạt động mới",
       noteItems: [
         "Chỉ cần thêm một object mới vào mảng activities.categories là sẽ có thêm một block mới trên trang.",
-        "Mỗi object hiện chỉ cần các trường cơ bản: tone, label, title, description, cadence và items.",
-        "Nếu cần mở rộng sau này, mình có thể thêm ảnh, timeline, người phụ trách hoặc album cho từng hoạt động.",
+        "Mỗi tư liệu trong mảng media cần có type, src, alt và description; phần mô tả ngắn sẽ luôn hiển thị dưới ảnh hoặc video.",
+        "Video có thể thêm poster và mimeType; ảnh có thể thêm width và height để trang tải ổn định hơn.",
       ],
     },
     careers: {
@@ -803,8 +828,8 @@ export const CONTENT = {
       ],
       otherTopicLabel: "Nội dung khác cần hỗ trợ",
       otherTopicPlaceholder: "Nhập ngắn gọn điều khách hàng cần quán hỗ trợ",
-      branchLabel: "Chi nhánh liên quan",
-      branchPlaceholder: "Chọn chi nhánh liên quan (không bắt buộc)",
+      branchLabel: "Chi nhánh liên quan (không bắt buộc)",
+      branchPlaceholder: "Chọn chi nhánh liên quan",
       messageLabel: "Lời nhắn",
       messagePlaceholder: "Mô tả ngắn gọn điều bạn cần quán hỗ trợ…",
       submitLabel: "Gửi thông tin",
@@ -1463,6 +1488,25 @@ export const CONTENT = {
         { value: "Internal", label: "focused on team culture and a cleaner work environment" },
       ],
       cadenceLabel: "Suggested rhythm",
+      mediaLabel: "Photos & videos",
+      mediaCountLabel: "items",
+      mediaPendingLabel: "Coming soon",
+      mediaEmptyText: "Photos and videos from this activity will appear here.",
+      galleryTitle: "Moments from the Cà phê Đạm team.",
+      galleryDescription:
+        "Photos and videos live in a dedicated library so the page stays compact as the collection grows.",
+      galleryFilterLabel: "Filter the library by activity group",
+      galleryAllLabel: "All",
+      galleryMoreLabel: "Load more",
+      imageLabel: "Photo",
+      videoLabel: "Video",
+      videoPlayLabel: "Play video",
+      albumLabel: "Activity album",
+      albumOpenLabel: "View full album",
+      albumBackLabel: "Back to albums",
+      lightboxCloseLabel: "Close image",
+      lightboxPreviousLabel: "View previous image",
+      lightboxNextLabel: "View next image",
       categories: [
         {
           tone: "sport",
@@ -1471,6 +1515,7 @@ export const CONTENT = {
           description:
             "This group works for football, running, badminton, or shorter post-shift activities that help the team release pressure and build a stronger rhythm together.",
           cadence: "Weekly or monthly",
+          media: [],
           items: [
             "You can record the activity type, location, and participating members.",
             "Useful for small-team matchups or branch-to-branch gatherings.",
@@ -1484,6 +1529,7 @@ export const CONTENT = {
           description:
             "This group fits picnic days, beach outings, weekend trips, or light getaways after an intense operating period.",
           cadence: "By campaign or by quarter",
+          media: [],
           items: [
             "You can add itineraries, destinations, and prep notes.",
             "Suitable for full-team outings or smaller branch clusters.",
@@ -1497,6 +1543,7 @@ export const CONTENT = {
           description:
             "Beyond daily shift cleaning, this group is useful for full cleanup days, reorganizing the counter, storage areas, and the parts of the store customers notice most.",
           cadence: "Monthly",
+          media: [],
           items: [
             "You can add checklists by zone for easier follow-up.",
             "Helpful for before-and-after documentation.",
@@ -1510,6 +1557,7 @@ export const CONTENT = {
           description:
             "This group covers Christmas, Lunar New Year, Mid-Autumn, store openings, birthdays, or any internal occasion that needs decoration, assignments, and visual updates.",
           cadence: "Seasonal or event-based",
+          media: [],
           items: [
             "You can add task lists and owners for each event.",
             "Useful for saving decoration ideas and rollout checkpoints.",
@@ -1520,8 +1568,8 @@ export const CONTENT = {
       noteTitle: "How to add more activities",
       noteItems: [
         "Add a new object to activities.categories and the page will render another content block automatically.",
-        "Each object currently only needs the basic fields: tone, label, title, description, cadence, and items.",
-        "If needed later, this page can also support photos, timelines, owners, or simple activity albums.",
+        "Each media item needs type, src, alt, and description; its short description always appears below the photo or video.",
+        "Videos can include poster and mimeType; images can include width and height for stable loading.",
       ],
     },
     careers: {
@@ -1786,7 +1834,7 @@ const GENERATED_MENU_ASSETS = [
   { m: "/images/menu/generated/cam_midori-m-12oz.png", l: "/images/menu/generated/cam_midori-l-16oz.png" },
 ];
 
-const getGeneratedMenuWebPath = (path) => path.replace(/\.png$/, ".jpg");
+const getGeneratedMenuWebPath = (path) => getAssetUrl(path.replace(/\.png$/, ".jpg"));
 
 for (const language of SUPPORTED_LANGUAGES) {
   CONTENT[language].menu.items.forEach((item, index) => {

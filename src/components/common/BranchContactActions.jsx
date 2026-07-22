@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import { useEffect, useId, useState } from "react";
+import { getAssetUrl } from "../../config/assets.js";
 
 function ContactActionItem({ children, className, external = false, href, onClick, isDisabled = false }) {
   if (!href) {
@@ -115,7 +116,7 @@ export function BranchContactActions({
           >
             <span className="branch-contact-icon" aria-hidden="true">
               <img
-                src="/images/optimized/zalo-96.webp"
+                src={getAssetUrl("/images/optimized/zalo-96.webp")}
                 alt=""
                 width="96"
                 height="96"

@@ -13,6 +13,12 @@ dist-ssr
 *.local
 key_api_*.txt
 output/
+uploads/activities/images/*
+uploads/activities/videos/*
+uploads/activities/posters/*
+!uploads/activities/images/.gitkeep
+!uploads/activities/videos/.gitkeep
+!uploads/activities/posters/.gitkeep
 supabase/.temp/
 
 # Editor directories and files
@@ -25,3 +31,5 @@ supabase/.temp/
 *.njsproj
 *.sln
 *.sw?
+
+.vercel

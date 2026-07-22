@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from "react";
 import "./customer-support-chatbot-launcher.css";
 import { getCustomerSupportAiAvailability } from "../../utils/customerSupportChatbotAi.js";
+import { getAssetUrl } from "../../config/assets.js";
 
-const KAPI_AVATAR_SRC = "/images/optimized/kapi-avatar-96.webp";
+const KAPI_AVATAR_SRC = getAssetUrl("/images/optimized/kapi-avatar-96.webp");
 const LazyCustomerSupportChatbot = lazy(() =>
   import("./CustomerSupportChatbot.jsx").then((module) => ({
     default: module.CustomerSupportChatbot,

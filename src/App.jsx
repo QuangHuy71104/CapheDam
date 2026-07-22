@@ -11,6 +11,7 @@ import { FloatingContactRail } from "./components/layout/FloatingContactRail.jsx
 import { SiteFooter } from "./components/layout/SiteFooter.jsx";
 import { SiteHeader } from "./components/layout/SiteHeader.jsx";
 import { CustomerSupportChatbotLoader } from "./components/support/CustomerSupportChatbotLoader.jsx";
+import { getAssetUrl } from "./config/assets.js";
 import { LANGUAGE_STORAGE_KEY, ROUTES } from "./config/site.js";
 import { CONTACT_PAGE_CONTENT } from "./content/contactContent.js";
 import { CONTENT } from "./content/siteContent.js";
@@ -32,17 +33,17 @@ import {
 } from "./utils/location.js";
 import { getPageMeta, updateStructuredData, upsertHeadTag } from "./utils/seo.js";
 
-const heroImage = "/images/optimized/logo-768.webp";
+const heroImage = getAssetUrl("/images/optimized/logo-768.webp");
 const heroImageSrcSet = [
-  "/images/optimized/logo-480.webp 480w",
-  "/images/optimized/logo-608.webp 608w",
-  "/images/optimized/logo-640.webp 640w",
-  "/images/optimized/logo-672.webp 672w",
-  "/images/optimized/logo-768.webp 768w",
+  `${getAssetUrl("/images/optimized/logo-480.webp")} 480w`,
+  `${getAssetUrl("/images/optimized/logo-608.webp")} 608w`,
+  `${getAssetUrl("/images/optimized/logo-640.webp")} 640w`,
+  `${getAssetUrl("/images/optimized/logo-672.webp")} 672w`,
+  `${getAssetUrl("/images/optimized/logo-768.webp")} 768w`,
 ].join(", ");
-const logoImage = "/images/optimized/logo-480.webp";
-const footerLogoImage = "/images/optimized/logo-480.webp";
-const socialPreviewImage = "/images/optimized/logo-768.webp";
+const logoImage = getAssetUrl("/images/optimized/logo-480.webp");
+const footerLogoImage = getAssetUrl("/images/optimized/logo-480.webp");
+const socialPreviewImage = getAssetUrl("/images/optimized/logo-768.webp");
 const MOBILE_NAV_BREAKPOINT = 1280;
 const MOBILE_NAV_MEDIA_QUERY = `(max-width: ${MOBILE_NAV_BREAKPOINT}px)`;
 const STORE_TIME_ZONE = "Asia/Ho_Chi_Minh";
@@ -316,13 +317,15 @@ export default function App() {
   }, [requestUserLocation]);
 
   useEffect(() => {
-    const handlePopState = () => {
+    const handlePopState = (event) => {
       setIsNavOpen(false);
 
       startTransition(() => {
         setCurrentPath(getPathFromLocation());
       });
-      window.scrollTo({ top: 0, behavior: "auto" });
+      if (!event.state?.preserveScroll) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
     };
 
     window.addEventListener("popstate", handlePopState);

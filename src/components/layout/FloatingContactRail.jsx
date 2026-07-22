@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { getAssetUrl } from "../../config/assets.js";
 
 function renderPhoneIcon() {
   return (
@@ -54,7 +55,7 @@ function renderPickerKindIcon(mode) {
     return (
       <img
         className="floating-contact-asset"
-        src="/images/optimized/zalo-96.webp"
+        src={getAssetUrl("/images/optimized/zalo-96.webp")}
         alt=""
         width="96"
         height="96"
@@ -373,7 +374,7 @@ export function FloatingContactRail({
           icon: (
             <img
               className="floating-contact-asset"
-              src="/images/optimized/zalo-96.webp"
+              src={getAssetUrl("/images/optimized/zalo-96.webp")}
               alt=""
               width="96"
               height="96"

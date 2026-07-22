@@ -10,13 +10,13 @@
   "theme_color": "#5f3723",
   "icons": [
     {
-      "src": "/images/optimized/pwa-192.webp",
+      "src": "https://vvsizsqhvggtdzctmsow.supabase.co/storage/v1/object/public/website-assets/images/optimized/pwa-192.webp",
       "sizes": "192x192",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "/images/optimized/pwa-512.webp",
+      "src": "https://vvsizsqhvggtdzctmsow.supabase.co/storage/v1/object/public/website-assets/images/optimized/pwa-512.webp",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"
