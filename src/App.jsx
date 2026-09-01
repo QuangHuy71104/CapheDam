@@ -32,6 +32,7 @@ import {
   LOCATION_CONSENT_STORAGE_KEY,
 } from "./utils/location.js";
 import { getPageMeta, updateStructuredData, upsertHeadTag } from "./utils/seo.js";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 const heroImage = getAssetUrl("/images/optimized/logo-768.webp");
 const heroImageSrcSet = [
@@ -780,6 +781,8 @@ export default function App() {
         onRouteClick={handleRouteClick}
         onRouteIntent={handleRouteIntent}
       />
+
+      <SpeedInsights />
     </div>
   );
 }
